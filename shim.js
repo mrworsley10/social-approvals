@@ -78,6 +78,7 @@ async function begin(session){
   ctx.client.settings = Object.assign({ name: ctx.client.name }, ctx.client.settings || {});
   const nm = ctx.client.settings.name || ctx.client.name;
   const setName = () => { const e = document.getElementById('bizName'); if (e) e.textContent = nm; else setTimeout(setName, 50); }; setName();
+  setMark();
   document.title = nm + ' · Social Hub';
   addBar();
   readyResolve();
@@ -100,6 +101,14 @@ function addBar(){
 }
 
 /* ---------- document store on Supabase (same shape as the hub's db) ---------- */
+function setMark(){
+  const m = document.getElementById('bizMark'); if (!m) return setTimeout(setMark, 50);
+  if (!m.dataset.orig) m.dataset.orig = m.innerHTML;
+  const st = (ctx.client && ctx.client.settings) || {};
+  if (ctx.client && ctx.client.slug === 'the-doodle-knot') { m.innerHTML = m.dataset.orig; return; }
+  const ini = (st.initials || (st.name || ctx.client.name || '?').split(/\s+/).filter(w => /^[A-Za-z0-9]/.test(w)).slice(0,2).map(w => w[0]).join('')).toUpperCase().slice(0,3);
+  m.innerHTML = '<span style="color:var(--surface);font-family:var(--display);font-size:22px;letter-spacing:.04em">' + ini.replace(/</g,'') + '</span>';
+}
 async function switchClient(slug){
   const next = ctx.clients.find(c => c.slug === slug || c.id === slug); if (!next || next.id === ctx.client.id) return;
   try{ LS && LS.setItem('llClient', next.slug); }catch(e){}
@@ -108,6 +117,7 @@ async function switchClient(slug){
   ctx.client.settings = Object.assign({ name: next.name }, next.settings || {});
   const nm = ctx.client.settings.name || next.name;
   const e = document.getElementById('bizName'); if (e) e.textContent = nm; document.title = nm + ' · Social Hub';
+  setMark();
   const sel = document.getElementById('llClientSel'); if (sel) sel.value = next.slug;
   await store.switchTo();
 }
