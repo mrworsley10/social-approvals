@@ -65,7 +65,7 @@ async function begin(session){
   if (started || !session) return; started = true;
   ctx.user = session.user;
   if (location.hash || /[?&](code|token)/.test(location.search)) history.replaceState(null, '', location.pathname);
-  const [a, c] = await Promise.all([ sb.rpc('sm_is_admin'), sb.from('sm_clients').select('id,name,slug,metricool_blog_id').order('name') ]);
+  const [a, c] = await Promise.all([ sb.rpc('sm_is_admin'), sb.from('sm_clients').select('id,name,slug,metricool_blog_id,settings').order('name') ]);
   ctx.isAdmin = a.data === true; ctx.clients = c.data || [];
   if (!ctx.clients.length){ g('llWho').textContent = ctx.user.email; gateShow('llNo'); return; }
   const want = new URLSearchParams(location.search).get('c') || (LS && LS.getItem('llClient'));
@@ -74,6 +74,10 @@ async function begin(session){
   await store.init();
   if (ctx.isAdmin) fetch('seed-thumbs.json').then(r => r.ok ? r.json() : {}).then(async m => { for (const [id, url] of Object.entries(m||{})) if (!store.docs.has('thumbs/'+id)) await store.write('thumbs/'+id, { url, createdAt: new Date().toISOString() }).catch(()=>{}); }).catch(()=>{});
   gate.classList.add('hide');
+  ctx.client.settings = Object.assign({ name: ctx.client.name }, ctx.client.settings || {});
+  const nm = ctx.client.settings.name || ctx.client.name;
+  const setName = () => { const e = document.getElementById('bizName'); if (e) e.textContent = nm; else setTimeout(setName, 50); }; setName();
+  document.title = nm + ' · Social Hub';
   addBar();
   readyResolve();
 }
@@ -241,10 +245,10 @@ async function thumbOf(blob){
 
 /* ---------- Admin tab (only littlelighthousedigital@gmail.com) ---------- */
 const escH = v => String(v ?? '').replace(/[&<>"]/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
-const adminState = { loaded:false, busy:false, clients:[], logins:[], counts:{}, msg:'' };
+const adminState = { editing:null, loaded:false, busy:false, clients:[], logins:[], counts:{}, msg:'' };
 async function adminLoad(){
   const [c, u, o] = await Promise.all([
-    sb.from('sm_clients').select('id,name,slug,metricool_blog_id,created_at').order('name'),
+    sb.from('sm_clients').select('id,name,slug,metricool_blog_id,settings,created_at').order('name'),
     sb.from('sm_client_users').select('id,client_id,email').order('email'),
     sb.rpc('sm_admin_overview')
   ]);
@@ -253,6 +257,26 @@ async function adminLoad(){
   adminState.loaded = true;
 }
 function adminToast(el, m){ adminState.msg = m; renderAdmin(el); setTimeout(() => { if (adminState.msg === m){ adminState.msg=''; renderAdmin(el); } }, 3500); }
+
+function settingsForm(c){
+  const s = c.settings || {}; const v = k => escH(s[k] ?? '');
+  const f = (k, label, ph='', type='text') => `<label class="field" style="flex:1 1 220px">${label}<input type="${type}" data-set="${k}" value="${v(k)}" placeholder="${escH(ph)}"></label>`;
+  const chk = (k, label, def=false) => `<label class="checks"><input type="checkbox" data-set="${k}" ${(s[k] ?? def) ? 'checked' : ''}> ${label}</label>`;
+  return `<div class="tweak-box" id="setbox-${c.id}">
+    <div class="row" style="display:flex;flex-wrap:wrap;gap:10px">
+      ${f('name','Business name', c.name)}${f('initials','Initials for previews','e.g. BB')}${f('handle','Instagram name','e.g. barkandbath')}
+      ${f('address','Address to include in posts','e.g. 12 High Street, Northwich')}${f('website','Website','e.g. barkandbath.co.uk')}${f('approver','Who approves posts','e.g. Sam')}
+      <label class="field" style="flex:1 1 220px">Metricool brand id<input type="text" data-set="_metricool" value="${escH(c.metricool_blog_id||'')}" placeholder="from Metricool"></label>
+      ${f('driveFolder','Google Drive folder id (optional)','')}
+    </div>
+    <label class="field">What the business does (one sentence, used by Claude)<input type="text" data-set="description" value="${v('description')}" placeholder="e.g. a dog grooming salon in Northwich run by Sam, open Tue–Sat"></label>
+    <label class="field">Words to never use (comma separated)<input type="text" data-set="banned" value="${escH((s.banned||[]).join(', '))}" placeholder="e.g. cheap, Brand X"></label>
+    <div style="display:flex;flex-wrap:wrap;gap:16px">${chk('noPrices','No prices in posts')}${chk('noClosing','Never sound like a closing-down sale', true)}${chk('consent','Ask for owner/customer consent on photos')}</div>
+    ${f('consentText','Consent box wording','e.g. The customer is happy for this photo to go online')}
+    <label class="field">House rules for Claude (tone, products, hashtags; leave blank for the standard rules)<textarea data-set="houseRules" style="min-height:140px">${v('houseRules')}</textarea></label>
+    <div class="actions"><button class="btn small primary" data-adm="savesettings" data-id="${c.id}">Save settings</button><button class="btn small ghost" data-adm="settings" data-id="${c.id}">Close</button></div>
+  </div>`;
+}
 async function renderAdmin(el){
   if (!el) return;
   if (!adminState.loaded){ el.innerHTML = '<div class="panel"><span class="busy">Loading clients…</span></div>'; await adminLoad(); }
@@ -273,7 +297,8 @@ async function renderAdmin(el){
       const here = ctx.client && ctx.client.id === c.id;
       return `<div class="panel" style="display:flex;flex-direction:column;gap:10px">
         <div class="list-head"><h2 style="font-size:24px">${escH(c.name)}${here?' <span class="pill p-approved">Open now</span>':''}</h2>
-          ${here?'':`<button class="btn small primary" data-adm="open" data-slug="${escH(c.slug)}">Open hub</button>`}</div>
+          <span class="actions"><button class="btn small" data-adm="settings" data-id="${c.id}">⚙️ Settings</button>${here?'':`<button class="btn small primary" data-adm="open" data-slug="${escH(c.slug)}">Open hub</button>`}</span></div>
+        ${adminState.editing===c.id?settingsForm(c):''}
         <div class="statline"><span><b>${n(c.id,'needs_changes')}</b> changes asked</span><span><b>${n(c.id,'draft')}</b> waiting for OK</span><span><b>${n(c.id,'approved')}</b> approved</span><span><b>${n(c.id,'scheduled')}</b> booked</span></div>
         <div class="field">Who can sign in</div>
         <div class="links">${us.map(u => `<span class="link-chip">${escH(u.email)}<button type="button" data-adm="rmlogin" data-id="${u.id}" aria-label="Remove ${escH(u.email)}">✕</button></span>`).join('') || '<span class="note">No one yet</span>'}</div>
@@ -301,6 +326,24 @@ document.addEventListener('click', async ev => {
   const b = ev.target.closest('[data-adm]'); if (!b || !ctx.isAdmin) return;
   const el = document.getElementById('adminBody');
   const a = b.dataset.adm;
+  if (a === 'settings'){ adminState.editing = adminState.editing === b.dataset.id ? null : b.dataset.id; renderAdmin(el); return; }
+  if (a === 'savesettings'){
+    const box = document.getElementById('setbox-'+b.dataset.id); const c = adminState.clients.find(x => x.id === b.dataset.id); if (!box || !c) return;
+    const s = Object.assign({}, c.settings || {}); let metricool = c.metricool_blog_id;
+    box.querySelectorAll('[data-set]').forEach(i => { const k = i.dataset.set;
+      if (k === '_metricool'){ metricool = i.value.trim() || null; return; }
+      if (i.type === 'checkbox') s[k] = i.checked;
+      else if (k === 'banned') s[k] = i.value.split(',').map(x => x.trim()).filter(Boolean);
+      else { const val = i.value.trim(); if (val) s[k] = val; else delete s[k]; } });
+    if (s.address && !s.addressMatch) s.addressMatch = s.address.split(',')[0].replace(/^\d+\s*/, '').trim();
+    if (s.address && s.addressMatch && !s.address.toLowerCase().includes(s.addressMatch.toLowerCase())) s.addressMatch = s.address.split(',')[0].replace(/^\d+\s*/, '').trim();
+    const name = s.name || c.name;
+    const { error } = await sb.from('sm_clients').update({ settings: s, name, metricool_blog_id: metricool }).eq('id', c.id);
+    if (error){ adminToast(el, error.message); return; }
+    adminState.editing = null; await adminLoad(); adminToast(el, 'Settings saved. Reload to see them in the hub.');
+    if (ctx.client.id === c.id) ctx.client.settings = s;
+    return;
+  }
   if (a === 'reload'){ adminState.loaded = false; renderAdmin(el); }
   if (a === 'open'){ try{ LS && LS.setItem('llClient', b.dataset.slug); }catch(e){} location.reload(); }
   if (a === 'preview'){ ctx.preview = true; document.getElementById('tab-plan')?.click(); setPreviewBar(); }

@@ -302,7 +302,7 @@ table.stats a{color:var(--wall);font-weight:700;font-size:12px}
         </svg>
       </div>
       <div>
-        <h1>The Doodle Knot<span class="h1-sub"> · Social Hub</span></h1>
+        <h1><span id="bizName">Your business</span><span class="h1-sub"> · Social Hub</span></h1>
         <p>Plan it, approve it, and it goes out on Facebook and Instagram.</p>
       </div>
     </div>
@@ -346,7 +346,7 @@ table.stats a{color:var(--wall);font-weight:700;font-size:12px}
         <ol>
           <li><strong>Write or jot an idea.</strong> Add a post here, or ask Claude to write some.</li>
           <li><strong>Add a photo link</strong> from the Social Media folder in Google Drive. Instagram won't post without one.</li>
-          <li><strong>Heather approves</strong>, or asks for changes.</li>
+          <li><strong>You approve</strong>, or ask for changes.</li>
           <li><strong>That's it.</strong> Approving books it into Metricool at the best time that day, and it goes out automatically.</li>
         </ol>
         <p class="note" style="margin:10px 0 0"><strong style="color:var(--ink)">Tips:</strong> on a computer, drag a draft onto a day in the calendar to move it. On your phone, open this page in Safari or Chrome and choose <strong style="color:var(--ink)">Add to Home Screen</strong> to use it like an app.</p>
@@ -371,7 +371,7 @@ table.stats a{color:var(--wall);font-weight:700;font-size:12px}
     <div class="list" style="margin-top:28px">
       <div class="list-head"><h2>Ideas board</h2><span class="note">Jot anything down. Turn the good ones into posts.</span></div>
       <form class="idea-form" id="ideaForm">
-        <input id="ideaInput" type="text" maxlength="300" placeholder="e.g. Before and after of a doodle groom" aria-label="New idea">
+        <input id="ideaInput" type="text" maxlength="300" placeholder="e.g. Before and after photos of a recent job" aria-label="New idea">
         <button class="btn primary" type="submit">Add idea</button>
       </form>
       <div class="ideas" id="ideaList"></div>
@@ -394,10 +394,10 @@ table.stats a{color:var(--wall);font-weight:700;font-size:12px}
     <div class="list">
       <div class="list-head"><h2>Facebook groups</h2><span class="note">Facebook doesn't let any app post to groups, so you share by hand. This keeps it quick and tracks where each post has gone.</span></div>
       <form class="theme-form" id="groupForm">
-        <label class="field" style="flex:1 1 200px">Group name<input id="groupName" type="text" maxlength="100" placeholder="e.g. Northwich Community Noticeboard"></label>
+        <label class="field" style="flex:1 1 200px">Group name<input id="groupName" type="text" maxlength="100" placeholder="e.g. Local Community Noticeboard"></label>
         <label class="field" style="flex:2 1 260px">Group link<input id="groupUrl" type="url" placeholder="https://www.facebook.com/groups/..."></label>
         <label class="field" style="flex:0 1 150px">Days between posts<input id="groupGap" type="number" min="0" max="60" step="1" placeholder="No limit"></label>
-        <label class="field" style="flex:1 1 100%">Always add to the end of posts in this group (optional)<textarea id="groupFooter" maxlength="400" style="min-height:64px;border:1px solid var(--line);border-radius:8px;padding:8px 10px;background:var(--surface-2);font-weight:600;text-transform:none;letter-spacing:0;color:var(--ink)" placeholder="e.g. 📍 The Doodle Knot, 83 Witton Street, Northwich&#10;🌐 thedoodleknot.co.uk"></textarea></label>
+        <label class="field" style="flex:1 1 100%">Always add to the end of posts in this group (optional)<textarea id="groupFooter" maxlength="400" style="min-height:64px;border:1px solid var(--line);border-radius:8px;padding:8px 10px;background:var(--surface-2);font-weight:600;text-transform:none;letter-spacing:0;color:var(--ink)" placeholder="e.g. 📍 Your address&#10;🌐 yourwebsite.co.uk"></textarea></label>
         <label class="checks" style="font-size:14px"><input type="checkbox" id="groupNoShare"> Must be posted fresh (no shared posts)</label>
         <button class="btn primary" type="submit">Add group</button>
       </form>
@@ -412,6 +412,7 @@ table.stats a{color:var(--wall);font-weight:700;font-size:12px}
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <script src="shim.js"></script>
 <script>
+const CFG=()=>(window.__sm&&window.__sm.ctx.client&&window.__sm.ctx.client.settings)||{};
 const isAdm=()=>!window.__sm||!!(window.__sm.ctx.isAdmin&&!window.__sm.ctx.preview);
 /* Phone fix: some apps show this page at desktop width, zoomed out. If the device is a phone
    but the page is laid out much wider, zoom it back to phone size and switch on the phone layout. */
@@ -556,7 +557,7 @@ Reply with JSON only: {"n": <number from the list, or 0 if nothing fits>, "why":
     if(state.applying) return; state.applying=p._id; render();
     try{
       const photoNames=postFileIds(p).map(x=>{ const f=state.drive.files.find(y=>y.id===x); return f?f.name:"(a photo)"; });
-      const prompt=`${HOUSE_RULES}
+      const prompt=`${HOUSE_RULES_FN()}
 
 The owner asked for a change to this post.
 Their note: ${note}
@@ -667,7 +668,7 @@ Decide what the note asks for. Reply with JSON only:
     return `<div class="panel picker">
       <div class="actions"><input type="search" id="pickq" value="${esc(state.pickQuery||"")}" placeholder="Search photos, e.g. hoodie or Bella" aria-label="Search photos" style="flex:1;min-width:0;border:1px solid var(--line);border-radius:999px;padding:7px 14px;background:var(--surface)">
         <button class="btn small ghost" data-act="pickreload" data-id="${p._id}">🔄 Refresh</button><button class="btn small ghost" data-act="pickclose">Close</button></div>
-      <div class="paste-row">${window.__sm?`<label class="btn small primary file-btn">📤 Upload from this device<input type="file" accept="image/*,video/*" multiple data-upload="${p._id}"></label>`:""}<a class="btn small" href="https://drive.google.com/drive/folders/${PHOTO_ROOT}" target="_blank" rel="noopener">Open in Drive ↗</a>
+      <div class="paste-row">${window.__sm?`<label class="btn small primary file-btn">📤 Upload from this device<input type="file" accept="image/*,video/*" multiple data-upload="${p._id}"></label>`:""}<a class="btn small" href="https://drive.google.com/drive/folders/${CFG().driveFolder||PHOTO_ROOT}" target="_blank" rel="noopener">Open in Drive ↗</a>
         <input type="url" id="lnk-${p._id}" placeholder="…or paste a photo's Drive link here" aria-label="Paste a Drive photo link">
         <button class="btn small" data-act="addlink" data-id="${p._id}">Add</button></div>
       <p class="note" style="margin:0">In Drive, tap ⋮ on a photo, choose <strong>Copy link</strong>, then paste it here.</p>
@@ -729,19 +730,21 @@ Decide what the note asks for. Reply with JSON only:
   function checksFor(text, networks){
     const t=text||""; const w=[]; const tags=(t.match(/#[\p{L}\p{N}_]+/gu)||[]).length; const ig=(networks||[]).includes("instagram");
     if(t.trim()){
-      if(!/witton\s+street/i.test(t)) w.push("Add the address: 83 Witton Street, Northwich");
-      if(!/thedoodleknot\.co\.uk/i.test(t)) w.push("Add the website: thedoodleknot.co.uk");
+      const c=CFG(); const rx=s=>new RegExp(String(s).replace(/[.*+?^${}()|[\]\\]/g,"\\$&").replace(/\s+/g,"\\s+"),"i");
+      if(c.address&&!rx(c.addressMatch||c.address).test(t)) w.push("Add the address: "+c.address);
+      if(c.website&&!rx(c.website).test(t)) w.push("Add the website: "+c.website);
     }
     if(ig&&tags>5) w.push(`Instagram is limiting posts to 5 hashtags (this has ${tags})`);
     if(ig&&t.length>2200) w.push(`Too long for Instagram: ${t.length.toLocaleString()} of 2,200 characters`);
-    if(/ruffwear/i.test(t)) w.push("Mentions Ruffwear, which the house rules leave out");
-    if(/everything must go|closing down|last chance|clearance|we('| a)re closing/i.test(t)) w.push("Sounds like a closing-down sale, which Heather wants to avoid");
-    if(/£\s?\d/.test(t)) w.push("Mentions a price; posts usually leave prices out");
+    (CFG().banned||[]).forEach(b=>{ if(b&&t.toLowerCase().includes(String(b).toLowerCase())) w.push(`Mentions ${b}, which the house rules leave out`); });
+    if(CFG().noClosing!==false&&/everything must go|closing down|last chance|clearance|we('| a)re closing/i.test(t)) w.push("Sounds like a closing-down sale, which the house rules avoid");
+    if(CFG().noPrices&&/£\s?\d/.test(t)) w.push("Mentions a price; posts usually leave prices out");
     return w;
   }
   function countsText(t){ const tags=(String(t||"").match(/#[\p{L}\p{N}_]+/gu)||[]).length; return `${String(t||"").length.toLocaleString()} characters · ${tags} hashtag${tags===1?"":"s"}`; }
   function postFileIds(p){ const s=new Set(); (p.photoLinks||[]).forEach(u=>{ const d=driveId(u); if(d) s.add(d); }); return [...s]; }
   function needsConsent(p){
+    if(!CFG().consent) return false;
     if(p.clientDog||p.postType==="grooming") return true;
     return postFileIds(p).some(id=>{ const f=state.drive.files.find(x=>x.id===id); return f&&/groom/i.test(f.folder); });
   }
@@ -801,9 +804,9 @@ Decide what the note asks for. Reply with JSON only:
     const t=p.text||""; const igCut=t.length>125?t.slice(0,125).replace(/\s+\S*$/,""):t; const fbCut=t.length>240?t.slice(0,240).replace(/\s+\S*$/,""):t;
     const ig=nets(p).includes("instagram"), fb=nets(p).includes("facebook");
     return `<div class="preview-grid">
-      ${ig?`<div class="mock"><div class="mock-label">Instagram</div><div class="mock-head"><span class="mock-av">DK</span><span>thedoodleknot<small>83 Witton Street, Northwich</small></span></div>${imgBox}
-        <div class="mock-icons">♡ 💬 ➤</div><div class="mock-cap"><b>thedoodleknot</b> ${esc(igCut)}${t.length>125?`<span class="more">… more</span>`:""}</div></div>`:""}
-      ${fb?`<div class="mock"><div class="mock-label">Facebook</div><div class="mock-head"><span class="mock-av">DK</span><span>The Doodle Knot<small>Just now · 🌍</small></span></div>
+      ${ig?`<div class="mock"><div class="mock-label">Instagram</div><div class="mock-head"><span class="mock-av">${esc(CFG().initials||"")}</span><span>${esc(CFG().handle||"")}<small>${esc(CFG().address||"")}</small></span></div>${imgBox}
+        <div class="mock-icons">♡ 💬 ➤</div><div class="mock-cap"><b>${esc(CFG().handle||"")}</b> ${esc(igCut)}${t.length>125?`<span class="more">… more</span>`:""}</div></div>`:""}
+      ${fb?`<div class="mock"><div class="mock-label">Facebook</div><div class="mock-head"><span class="mock-av">${esc(CFG().initials||"")}</span><span>${esc(CFG().name||"")}<small>Just now · 🌍</small></span></div>
         <div class="mock-cap">${esc(fbCut)}${t.length>240?`<span class="more">… See more</span>`:""}</div>${imgBox}</div>`:""}
     </div><p class="note" style="margin:0">On Instagram only the first line or two shows before “more”, so make it count.</p>`;
   }
@@ -815,7 +818,7 @@ Decide what the note asks for. Reply with JSON only:
     if(!state.sample||!p) return; const [,instr]=TWEAKS[kind];
     state.tweak={id:p._id,kind,text:"",loading:true}; render();
     try{
-      const prompt=`${HOUSE_RULES}\n\nHere is the current caption:\n<<<\n${p.text||""}\n>>>\n\nChange to make: ${instr}\nReply with the full new caption only.`;
+      const prompt=`${HOUSE_RULES_FN()}\n\nHere is the current caption:\n<<<\n${p.text||""}\n>>>\n\nChange to make: ${instr}\nReply with the full new caption only.`;
       const r=await state.sample(prompt,{onText:({text})=>{ if(state.tweak&&state.tweak.id===p._id){ state.tweak.text=text; const el=$("#tw-"+p._id); if(el) el.value=text; } },cache:false});
       state.tweak={id:p._id,kind,text:(r.text||"").trim(),loading:false};
     }catch(e){ state.tweak=null; toast(e&&e.code==="rate_limited"?"Claude is busy. Try again in a minute.":"Couldn't rewrite it this time. Try again."); }
@@ -865,7 +868,7 @@ Decide what the note asks for. Reply with JSON only:
     const reviewing=state.review.on&&state.tab==="approve";
     const showPrev=state.previewing.has(p._id)||reviewing;
     const warns=isDraft?checksFor(p.text,nets(p)):[];
-    const consent=isDraft&&state.canWrite&&needsConsent(p)?`<label class="consent ${p.ownerOk?"":"missing"}"><input type="checkbox" data-consent="${p._id}" ${p.ownerOk?"checked":""}> 🐶 The dog's owner is happy for this photo to go online</label>`:"";
+    const consent=isDraft&&state.canWrite&&needsConsent(p)?`<label class="consent ${p.ownerOk?"":"missing"}"><input type="checkbox" data-consent="${p._id}" ${p.ownerOk?"checked":""}> ${esc(CFG().consentText||"The customer is happy for this photo to go online")}</label>`:"";
     let change="";
     if(state.changing===p._id){
       change=`<div class="editor"><label class="field">What should change?<textarea id="chg-${p._id}" style="min-height:80px" placeholder="e.g. Less about the sale, more about Christmas"></textarea></label>
@@ -971,11 +974,11 @@ Decide what the note asks for. Reply with JSON only:
       if(!vid){ if(!(state.thumbs[fid]&&state.thumbs[fid].status==="ok")){ delete state.thumbs[fid]; await loadThumb(fid); }
         const t=state.thumbs[fid]; if(t&&t.status==="ok") images=[b64ToBlob(t.url)]; }
       const themes=activeThemes(date).map(t=>t.text);
-      const prompt=`${HOUSE_RULES}
+      const prompt=`${HOUSE_RULES_FN()}
 
 Write a new post to go with this ${vid?"video":"photo"} from their Social Media folder.
 File name: ${base}
-Folder: ${f.folder}${note?`\nNotes from Heather: ${note}`:""}${ai?"\nIt was made or edited with AI tools, so don't present it as untouched footage.":""}
+Folder: ${f.folder}${note?`\nNotes from ${CFG().approver||"the owner"}: ${note}`:""}${ai?"\nIt was made or edited with AI tools, so don't present it as untouched footage.":""}
 ${vid?"It's a short video that will go out as an Instagram Reel and a Facebook video. You can't watch it, so only describe what the file name and notes say. Make the first line a scroll-stopping hook.":images?"The photo is attached. Describe only what you can see and what the file name says.":"You can't see the photo, so only describe what the file name says."}
 Post date: ${fmtDate(date)}${themes.length?`\nThemes the business is focusing on right now (weave one in if it fits naturally): ${themes.join("; ")}`:""}`;
       const r=await state.sample(prompt,{...(images?{images}:{}),cache:false});
@@ -1062,19 +1065,19 @@ Post date: ${fmtDate(date)}${themes.length?`\nThemes the business is focusing on
     state.renameBusy=false; if(ok) state.renaming=null; render();
   }
   function b64ToBlob(dataUrl){ const m=dataUrl.match(/^data:([^;]+);base64,(.*)$/); const bin=atob(m[2]); const u=new Uint8Array(bin.length); for(let i=0;i<bin.length;i++) u[i]=bin.charCodeAt(i); return new Blob([u],{type:m[1]}); }
-  const NAME_PROMPT=`This photo is from the social media folder of The Doodle Knot, a dog grooming and lifestyle boutique in Northwich (they also sell their own printed hoodies, tees, hats, scarves, socks, bags and kidswear).
-Suggest a short, descriptive file name for it: 3 to 8 plain words that say what is in the photo, so someone writing a social media caption knows exactly what it shows.
-For a dog: colour, likely breed or type, and what's happening or the style of groom (e.g. "Ginger cockapoo wet in blue towel", "Grey doodle fresh teddy bear cut on table"). Don't invent the dog's name.
-For clothing or products: colour, item and design (e.g. "Pink Flocking Legless hoodie on rail").
+  const NAME_PROMPT_TAIL=`Suggest a short, descriptive file name for it: 3 to 8 plain words that say what is in the photo, so someone writing a social media caption knows exactly what it shows.
+For an animal: colour, likely breed or type, and what's happening (e.g. "Ginger cockapoo wet in blue towel"). Don't invent names.
+For clothing or products: colour, item and design (e.g. "Pink hoodie on rail").
 If a person is modelling, say so without guessing who they are.
 Reply with the name only: no file extension, no quotation marks, no full stop.`;
+  const NAME_PROMPT_FN=()=>`This photo is from the social media folder of ${CFG().name||"a local business"}${CFG().description?", "+CFG().description:""}.\n`+NAME_PROMPT_TAIL;
   async function suggestFor(id){
     if(!state.sample) return;
     state.sugg[id]={status:"loading"}; render();
     try{
       if(!(state.thumbs[id]&&state.thumbs[id].status==="ok")){ delete state.thumbs[id]; await loadThumb(id); }
       const t=state.thumbs[id]; if(!t||t.status!=="ok") throw {code:"no_photo"};
-      const r=await state.sample(NAME_PROMPT,{images:[b64ToBlob(t.url)],modelTier:"quick",cache:false});
+      const r=await state.sample(NAME_PROMPT_FN(),{images:[b64ToBlob(t.url)],modelTier:"quick",cache:false});
       const name=String(r.text||"").split("\n")[0].replace(/^["'“”]+|["'“”.]+$/g,"").replace(/\.(jpe?g|png)$/i,"").trim().slice(0,100);
       state.sugg[id]={status:"ok",text:name};
     }catch(e){
@@ -1447,16 +1450,11 @@ Reply with the name only: no file extension, no quotation marks, no full stop.`;
   const docRef=(c,id)=>state.db.collection(c).doc(id);
 
   /* ---------- Write it for me ---------- */
-  const HOUSE_RULES=`You write Facebook and Instagram captions for The Doodle Knot, a dog grooming and lifestyle boutique at 83 Witton Street, Northwich, Cheshire (thedoodleknot.co.uk), run by Heather.
+  const HOUSE_RULES_FN=()=>(CFG().houseRules||`You write Facebook and Instagram captions for ${CFG().name||"a local business"}${CFG().description?", "+CFG().description:""}.
 Rules:
-- The post is from The Doodle Knot. Flocking Legless (adult clothing) and Little Flockers (kidswear) are their own clothing ranges and can be mentioned as products.
-- Tone: quirky, warm and playful, with dog, doodle and knot puns (e.g. "Black Furday", "Knot to be missed", "pawsitively"). A few emojis. Never plain or corporate.
-- Never suggest the shop is closing, failing, having a clearance, "everything must go" or "last chance".
-- Don't mention prices. Don't mention Ruffwear. They don't sell dog treats.
-- Products: hoodies, zoodies, tees, hats, scarves, socks, bags, kidswear; personalisation available. Dog grooming by appointment, bookable at thedoodleknot.co.uk.
-- Medium length (60 to 140 words). Every post must include the address "83 Witton Street, Northwich" and the website link thedoodleknot.co.uk near the end, then 3 to 5 hashtags (never more than 5): always #TheDoodleKnot and #Northwich, plus 1 to 3 that fit the post (e.g. #ShopLocalNorthwich, #DogGrooming, #Cockapoo, #ChristmasGifts).
-- Only describe things the brief says. Don't invent customer names, dogs or quotes.
-- Often (not always) ask the audience to engage, where it fits naturally: some of their best-performing posts asked a simple question with an easy way to answer, e.g. "Would you love a personalised banner for your dog? Give us a 👍 if so!", "Which colour would you pick, grey or pink? Tell us in the comments", "Tag a friend whose doodle needs this". Put the ask near the end, before the address, and keep it easy (a thumbs up, an emoji, one word or a tag).
+- Warm, friendly and local. A few emojis. Never plain or corporate.
+- Medium length (60 to 140 words).${CFG().address?` Include the address "${CFG().address}"`:""}${CFG().website?` and the website ${CFG().website}`:""} near the end, then 3 to 5 hashtags.
+- Only describe things the brief says. Don't invent customer names or quotes.`)+`
 Reply with the caption only: no title, no quotation marks, no notes.`;
   async function aiDraft(){
     const brief=($("#ed-brief")?.value||"").trim();
@@ -1466,7 +1464,7 @@ Reply with the caption only: no title, no quotation marks, no notes.`;
     const ta=$("#ed-text"); const keep={title:$("#ed-title").value,date,time:$("#ed-time").value,photo:$("#ed-photo").value,links:$("#ed-links").value,brief};
     state.drafting=true; render(); restore(keep);
     try{
-      const prompt=`${HOUSE_RULES}\n\nBrief: ${brief}${date?`\nPost date: ${fmtDate(date)}`:""}${themes.length?`\nThemes the business is focusing on right now (weave one in if it fits naturally): ${themes.join("; ")}`:""}`;
+      const prompt=`${HOUSE_RULES_FN()}\n\nBrief: ${brief}${date?`\nPost date: ${fmtDate(date)}`:""}${themes.length?`\nThemes the business is focusing on right now (weave one in if it fits naturally): ${themes.join("; ")}`:""}`;
       const r=await state.sample(prompt,{onText:({text})=>{ const t=$("#ed-text"); if(t) t.value=text; }, cache:false});
       state.drafting=false; render(); restore(keep); const t=$("#ed-text"); if(t) t.value=(r.text||"").trim();
     }catch(e){
@@ -1587,7 +1585,7 @@ Reply with the caption only: no title, no quotation marks, no notes.`;
       case "approve":
         if(!p) return;
         if(reelBusy(p)){ toast("Wait for the new video first. It's being remade."); return; }
-        if(needsConsent(p)&&!p.ownerOk){ toast("Tick that the dog's owner is happy first."); return; }
+        if(needsConsent(p)&&!p.ownerOk){ toast("Tick the consent box first."); return; }
         if(!p.date){ toast("Give the post a date first (Edit)."); return; }
         if(p.date<todayKey){ toast("That date has passed. Edit it to a new date first."); return; }
         await write(()=>docRef("posts",id).update({status:"approved",changeNote:"",scheduleError:"",approvedAt:new Date().toISOString(),approvedBy:state.uid||""}), state.mcp?null:"Approved");
