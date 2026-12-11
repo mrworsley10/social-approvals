@@ -1,428 +1,1818 @@
-<!doctype html>
-<html lang="en-GB">
-<head>
-<meta charset="utf-8">
-<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<title>Your posts · Little Lighthouse Digital</title>
+<!doctype html><html><head><meta charset=utf8><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover"><style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}</style></head><body>
+<title>Social Hub · Little Lighthouse Digital</title>
 <meta name="robots" content="noindex">
-<meta name="theme-color" content="#14324a">
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=Nunito+Sans:opsz,wght@6..12,400;6..12,600;6..12,700;6..12,800&display=swap">
 <style>
-:root{--navy:#14324a;--navy2:#1f4a6b;--amber:#f2a93b;--cream:#fbf7f0;--ink:#1d2731;--muted:#6b7682;--line:#e6e0d6;--ok:#2f7d4f;--warn:#b5651d;--bad:#b33a3a;--card:#fff}
+/* Layout: one calm column of post cards under a shopfront-style header; a month calendar on the left at desktop width, stacked on phones. */
+:root{
+  --bg:#EDF1F4; --surface:#FFFFFF; --surface-2:#F5F8FA; --ink:#1E2328; --muted:#5E6A76; --line:#D5DDE5;
+  --wall:#4E7294; --wall-soft:#DCE6EF; --wood:#A86A36; --wood-soft:#F3E6D8;
+  --ok:#2F7D4F; --ok-soft:#DDEFE3; --warn:#9A6206; --warn-soft:#F8EBCF; --sched:#2C5F8A; --sched-soft:#D9E7F3;
+  --danger:#A33A2E;
+  --display:"Bebas Neue","Arial Narrow",Impact,sans-serif;
+  --body:"Nunito Sans",system-ui,-apple-system,"Segoe UI",sans-serif;
+  --r:14px;
+}
+@media (prefers-color-scheme: dark){:root:not([data-theme="light"]){
+  --bg:#14181C; --surface:#1D2329; --surface-2:#232A31; --ink:#E8ECEF; --muted:#9BA7B3; --line:#313B45;
+  --wall:#8EB0CE; --wall-soft:#25323F; --wood:#DCA46E; --wood-soft:#3A2D20;
+  --ok:#7CC897; --ok-soft:#1F3428; --warn:#E4B65C; --warn-soft:#3A2F17; --sched:#8EBBE3; --sched-soft:#1E3142; --danger:#E58A7E;
+  color-scheme:dark }}
+:root[data-theme="dark"]{
+  --bg:#14181C; --surface:#1D2329; --surface-2:#232A31; --ink:#E8ECEF; --muted:#9BA7B3; --line:#313B45;
+  --wall:#8EB0CE; --wall-soft:#25323F; --wood:#DCA46E; --wood-soft:#3A2D20;
+  --ok:#7CC897; --ok-soft:#1F3428; --warn:#E4B65C; --warn-soft:#3A2F17; --sched:#8EBBE3; --sched-soft:#1E3142; --danger:#E58A7E;
+  color-scheme:dark }
 *{box-sizing:border-box}
-body{margin:0;font:16px/1.5 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;background:var(--cream);color:var(--ink)}
-header{background:var(--navy);color:#fff;padding:14px 18px;display:flex;align-items:center;gap:12px;position:sticky;top:0;z-index:5}
-.logo{width:34px;height:34px;flex:none}
-header h1{font-size:17px;margin:0;font-weight:650;letter-spacing:.2px}
-header small{display:block;font-weight:400;opacity:.75;font-size:12.5px}
-header .sp{flex:1}
-header button{background:transparent;border:1px solid rgba(255,255,255,.35);color:#fff;border-radius:8px;padding:6px 10px;font-size:13px;cursor:pointer}
-main{max-width:640px;margin:0 auto;padding:18px 14px 60px}
-.panel{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:22px}
-.panel h2{margin:0 0 6px;font-size:21px;color:var(--navy)}
-.muted{color:var(--muted)}
-input[type=email],textarea{width:100%;font:inherit;padding:11px 12px;border:1px solid #cfc7ba;border-radius:10px;background:#fff}
-textarea{min-height:90px;resize:vertical}
-.btn{font:inherit;font-weight:600;border:0;border-radius:10px;padding:11px 16px;cursor:pointer}
-.btn.primary{background:var(--navy);color:#fff}
-.btn.go{background:var(--ok);color:#fff}
-.btn.ghost{background:#fff;border:1px solid #cfc7ba;color:var(--ink)}
-.btn:disabled{opacity:.55;cursor:default}
-.row{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
-.tabs{display:flex;gap:6px;margin:4px 0 14px;overflow-x:auto}
-.tab{border:1px solid var(--line);background:#fff;border-radius:999px;padding:6px 12px;font-size:14px;cursor:pointer;white-space:nowrap}
-.tab.on{background:var(--navy);color:#fff;border-color:var(--navy)}
-.tab b{font-weight:700;margin-left:4px}
-.post{background:var(--card);border:1px solid var(--line);border-radius:14px;overflow:hidden;margin-bottom:16px}
-.post .top{display:flex;align-items:center;gap:10px;padding:12px 14px}
-.post .when{font-weight:650}
-.post .nets{font-size:12.5px;color:var(--muted)}
-.pill{margin-left:auto;font-size:12.5px;font-weight:650;border-radius:999px;padding:3px 10px;white-space:nowrap}
-.s-to_approve{background:#fff1d9;color:#8a5a00}
-.s-changes_requested{background:#fde8d7;color:var(--warn)}
-.s-approved,.s-scheduled{background:#e2f2e8;color:var(--ok)}
-.s-posted{background:#e6eef6;color:var(--navy2)}
-.s-declined{background:#f6e1e1;color:var(--bad)}
-.media{position:relative;background:#eee}
-.media img{display:block;width:100%;max-height:560px;object-fit:contain;background:#f1ece4}
-.media .vid{position:absolute;left:10px;top:10px;background:rgba(0,0,0,.6);color:#fff;font-size:12.5px;border-radius:6px;padding:3px 8px}
-.cap{padding:12px 14px;white-space:pre-wrap;font-size:15px}
-.cap.clip{max-height:8.5em;overflow:hidden;-webkit-mask-image:linear-gradient(#000 70%,transparent)}
-.more{background:none;border:0;color:var(--navy2);font:inherit;font-weight:600;padding:0 14px 8px;cursor:pointer}
-.note{margin:0 14px 12px;padding:10px 12px;border-radius:10px;background:#fbf3e6;font-size:14px}
-.consent{display:flex;gap:10px;align-items:flex-start;margin:0 14px 12px;padding:10px 12px;border:1px dashed #cfc7ba;border-radius:10px;font-size:14px}
-.consent input{margin-top:3px;width:18px;height:18px}
-.actions{border-top:1px solid var(--line);padding:12px 14px;display:flex;gap:8px;flex-wrap:wrap}
-.actions .btn{flex:1;min-width:140px}
-.ask{padding:0 14px 14px}
-.empty{text-align:center;padding:40px 10px}
-.toast{position:fixed;left:50%;bottom:22px;transform:translateX(-50%);background:var(--ink);color:#fff;padding:10px 16px;border-radius:10px;font-size:14px;max-width:92vw;opacity:0;transition:opacity .2s;pointer-events:none;z-index:20}
-.toast.show{opacity:1}
-footer{text-align:center;font-size:12.5px;color:var(--muted);margin-top:26px}
-footer a{color:inherit}
-.hide{display:none!important}
-.nav{display:flex;gap:6px;margin:0 0 12px}
-.nav .tab{font-weight:600}
-.bar{display:flex;gap:8px;align-items:center;margin-bottom:10px;flex-wrap:wrap}
-select,input[type=text],input[type=date],input[type=time]{font:inherit;padding:9px 10px;border:1px solid #cfc7ba;border-radius:10px;background:#fff}
-.client{font-size:12.5px;font-weight:700;color:var(--navy2);text-transform:uppercase;letter-spacing:.4px}
-.req{margin:0 14px 12px;padding:10px 12px;border-radius:10px;background:#fde8d7;font-size:14px;border-left:4px solid var(--warn)}
-.sheet{position:fixed;inset:0;background:rgba(20,30,40,.45);z-index:30;display:flex;justify-content:center;align-items:flex-start;overflow:auto;padding:20px 10px}
-.sheet .panel{width:100%;max-width:640px}
-.field{margin-bottom:12px}
-.field label{display:block;font-size:13.5px;font-weight:650;margin-bottom:4px}
-.checks{display:flex;gap:14px;flex-wrap:wrap;font-size:14.5px}
-.checks label{display:flex;gap:6px;align-items:center;font-weight:400}
-.thumb{width:100%;max-height:320px;object-fit:contain;background:#f1ece4;border-radius:10px;display:block;margin-bottom:8px}
-.cl{background:#fff;border:1px solid var(--line);border-radius:14px;padding:14px;margin-bottom:12px}
-.cl h3{margin:0 0 4px;font-size:17px;color:var(--navy)}
-.chip{display:inline-flex;gap:6px;align-items:center;background:#f3efe8;border-radius:999px;padding:4px 6px 4px 10px;margin:4px 4px 0 0;font-size:13.5px}
-.chip button{border:0;background:#e3ddd2;border-radius:50%;width:20px;height:20px;cursor:pointer;line-height:1}
-.counts{font-size:13px;color:var(--muted)}
-.counts b{color:var(--ink)}
-.danger{color:var(--bad)!important;border-color:#e4bcbc!important}
+body{background:var(--bg);color:var(--ink);font-family:var(--body);font-size:15px;line-height:1.5;
+  padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px));padding-block:20px 48px}
+.wrap{max-width:1120px;margin:0 auto;display:flex;flex-direction:column;gap:20px}
+h1,h2,h3{font-family:var(--display);font-weight:400;letter-spacing:.02em;margin:0;text-wrap:balance}
+button,input,textarea,select{font:inherit;color:inherit}
+button{cursor:pointer}
+:focus-visible{outline:3px solid var(--wall);outline-offset:2px}
+
+/* header */
+.top{display:flex;flex-wrap:wrap;align-items:flex-end;justify-content:space-between;gap:12px 20px}
+.brand{display:flex;align-items:center;gap:14px}
+.mark{width:52px;height:52px;border-radius:50%;background:var(--ink);display:grid;place-items:center;flex:none}
+.mark svg{width:34px;height:34px}
+.brand h1{font-size:40px;line-height:.95}
+.brand p{margin:2px 0 0;color:var(--muted);font-size:14px}
+.btn{border:1px solid var(--line);background:var(--surface);border-radius:999px;padding:8px 16px;font-weight:700;font-size:14px;display:inline-flex;align-items:center;gap:6px}
+.btn:hover{border-color:var(--wall)}
+a.btn{color:inherit;text-decoration:none}
+a.btn.primary{color:var(--surface)}
+.top-actions{display:flex;gap:8px;align-items:center}
+@media (max-width:640px){.switch .sw-l{display:none}.switch{padding:8px 11px}}
+.btn.primary{background:var(--wall);border-color:var(--wall);color:var(--surface)}
+.btn.ok{background:var(--ok);border-color:var(--ok);color:var(--surface)}
+.btn.ghost{background:transparent}
+.btn.small{padding:5px 12px;font-size:13px}
+.btn.danger{color:var(--danger)}
+.btn[disabled]{opacity:.5;cursor:default}
+
+/* summary */
+.summary{display:flex;flex-wrap:wrap;gap:10px}
+.sum{display:flex;align-items:center;gap:10px;background:var(--surface);border:1px solid var(--line);border-radius:999px;padding:6px 14px 6px 6px;font-weight:700;font-size:14px}
+.sum b{font-family:var(--display);font-weight:400;font-size:24px;line-height:1;min-width:32px;height:32px;border-radius:50%;display:grid;place-items:center;font-variant-numeric:tabular-nums}
+.sum.s-warn b{background:var(--warn-soft);color:var(--warn)}
+.sum.s-photo b{background:var(--wood-soft);color:var(--wood)}
+.sum.s-ok b{background:var(--ok-soft);color:var(--ok)}
+.sum.s-sched b{background:var(--sched-soft);color:var(--sched)}
+.note{font-size:13px;color:var(--muted)}
+.banner{background:var(--warn-soft);color:var(--warn);border-radius:10px;padding:10px 14px;font-weight:600;font-size:14px}
+
+/* tabs */
+.tabs{display:flex;gap:6px;flex-wrap:wrap;border-bottom:1px solid var(--line);padding-bottom:0}
+.tab{border:0;background:none;padding:10px 14px;font-weight:800;font-size:14px;color:var(--muted);border-bottom:3px solid transparent;margin-bottom:-1px}
+.tab[aria-selected="true"]{color:var(--ink);border-bottom-color:var(--wood)}
+.tab .count{display:inline-block;margin-left:6px;background:var(--wood-soft);color:var(--wood);border-radius:999px;padding:0 7px;font-size:12px}
+
+.layout{display:grid;grid-template-columns:330px minmax(0,1fr);gap:20px;align-items:start}
+@media (max-width:860px){.layout{grid-template-columns:minmax(0,1fr)}}
+.panel{background:var(--surface);border:1px solid var(--line);border-radius:var(--r);padding:16px}
+
+/* calendar */
+.cal-head{display:flex;align-items:center;justify-content:space-between;margin-bottom:10px}
+.cal-head h2{font-size:26px}
+.cal-nav{display:flex;gap:4px}
+.icon-btn{border:1px solid var(--line);background:var(--surface);border-radius:50%;width:32px;height:32px;display:grid;place-items:center;font-weight:800}
+.grid{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:3px}
+.dow{font-size:11px;font-weight:800;letter-spacing:.08em;text-transform:uppercase;color:var(--muted);text-align:center;padding-bottom:4px}
+.day{min-height:46px;border-radius:8px;background:var(--surface-2);padding:4px;display:flex;flex-direction:column;gap:3px;border:1px solid transparent;font-size:12px;text-align:left}
+.day.out{opacity:.4}
+.day.today{border-color:var(--wood)}
+.day .n{font-weight:700;color:var(--muted);font-variant-numeric:tabular-nums}
+.day.sel{background:var(--wall-soft);border-color:var(--wall)}
+.dots{display:flex;flex-wrap:wrap;gap:3px}
+.dot{width:9px;height:9px;border-radius:50%}
+.legend{display:flex;flex-wrap:wrap;gap:8px 12px;margin-top:12px;font-size:12px;color:var(--muted)}
+.legend span{display:inline-flex;align-items:center;gap:5px}
+.st-draft{background:var(--muted)} .st-needs_changes{background:var(--warn)} .st-approved{background:var(--ok)} .st-scheduled{background:var(--sched)} .st-posted{background:var(--line)}
+
+.flow{margin-top:16px;border-top:1px solid var(--line);padding-top:14px}
+.flow h3{font-size:20px;margin-bottom:8px}
+.flow ol{margin:0;padding-left:20px;display:flex;flex-direction:column;gap:6px;font-size:13px;color:var(--muted)}
+.flow strong{color:var(--ink)}
+
+/* list */
+.list{display:flex;flex-direction:column;gap:14px;min-width:0}
+.list-head{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap}
+.list-head h2{font-size:28px}
+.empty{background:var(--surface);border:1px dashed var(--line);border-radius:var(--r);padding:28px 20px;text-align:center;color:var(--muted)}
+.empty strong{display:block;color:var(--ink);font-size:16px;margin-bottom:4px}
+
+.post{background:var(--surface);border:1px solid var(--line);border-radius:var(--r);padding:16px;display:flex;flex-direction:column;gap:12px;min-width:0}
+.post.flash{box-shadow:0 0 0 3px var(--wall)}
+.post-top{display:flex;flex-wrap:wrap;align-items:center;gap:8px 10px}
+.when{font-family:var(--display);font-size:24px;line-height:1;letter-spacing:.02em}
+.when small{font-family:var(--body);font-size:13px;color:var(--muted);font-weight:700;margin-left:6px;letter-spacing:0}
+.pill{border-radius:999px;padding:3px 10px;font-size:12px;font-weight:800;letter-spacing:.02em}
+.p-draft{background:var(--surface-2);color:var(--muted);border:1px solid var(--line)}
+.p-needs_changes{background:var(--warn-soft);color:var(--warn)}
+.p-approved{background:var(--ok-soft);color:var(--ok)}
+.p-scheduled{background:var(--sched-soft);color:var(--sched)}
+.p-posted{background:var(--surface-2);color:var(--muted)}
+.nets{display:flex;gap:4px;margin-left:auto}
+.net{font-size:11px;font-weight:800;border:1px solid var(--line);border-radius:6px;padding:2px 6px;color:var(--muted)}
+.ptitle{font-weight:800;font-size:16px}
+.ptext{white-space:pre-wrap;overflow-wrap:anywhere;font-size:14px;background:var(--surface-2);border-radius:10px;padding:12px 14px;max-height:9.5em;overflow:hidden;position:relative}
+.ptext.open{max-height:none}
+.more{border:0;background:none;color:var(--wall);font-weight:800;font-size:13px;padding:0;align-self:flex-start}
+.change{background:var(--warn-soft);color:var(--warn);border-radius:10px;padding:10px 12px;font-size:14px}
+.change b{display:block;font-size:12px;letter-spacing:.06em;text-transform:uppercase}
+.photos{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.thumb{width:72px;height:72px;border-radius:10px;object-fit:cover;background:var(--surface-2);border:1px solid var(--line)}
+.thumb-wrap{position:relative}
+.thumb-x{position:absolute;top:-6px;right:-6px;width:22px;height:22px;border-radius:50%;border:1px solid var(--line);background:var(--surface);font-size:12px;font-weight:800;line-height:1}
+.reel-box{display:flex;flex-direction:column;gap:8px}
+.reel-status{display:flex;gap:8px;align-items:center;flex-wrap:wrap;background:var(--sched-soft);color:var(--sched);border-radius:10px;padding:10px 12px;font-size:14px;font-weight:600}
+.photo-need{display:flex;gap:8px;align-items:flex-start;background:var(--wood-soft);color:var(--wood);border-radius:10px;padding:10px 12px;font-size:14px;font-weight:600}
+.actions{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.status-line{font-size:13px;color:var(--muted);font-weight:600}
+.status-line a{color:var(--wall)}
+.editor{display:flex;flex-direction:column;gap:10px}
+.editor textarea{width:100%;min-height:170px;border:1px solid var(--line);border-radius:10px;padding:10px 12px;background:var(--surface-2);resize:vertical}
+.editor .row{display:flex;flex-wrap:wrap;gap:10px}
+.field{display:flex;flex-direction:column;gap:4px;font-size:12px;font-weight:800;letter-spacing:.04em;text-transform:uppercase;color:var(--muted)}
+.field input,.field select{border:1px solid var(--line);border-radius:8px;padding:7px 10px;background:var(--surface-2);font-size:14px;text-transform:none;letter-spacing:0;font-weight:600;color:var(--ink)}
+.checks{display:flex;gap:14px;align-items:center;font-size:14px;font-weight:700;text-transform:none;letter-spacing:0;color:var(--ink)}
+.file-btn{position:relative;overflow:hidden}
+.file-btn input{position:absolute;inset:0;opacity:0;cursor:pointer}
+
+/* ideas */
+.idea-form{display:flex;gap:8px;flex-wrap:wrap}
+.idea-form input{flex:1 1 220px;min-width:0;border:1px solid var(--line);border-radius:999px;padding:9px 16px;background:var(--surface)}
+.ideas{display:grid;grid-template-columns:repeat(auto-fill,minmax(220px,1fr));gap:12px}
+.idea{background:var(--wood-soft);border-radius:12px;padding:14px;display:flex;flex-direction:column;gap:10px;min-width:0}
+.idea p{margin:0;font-weight:700;overflow-wrap:anywhere}
+.idea .actions{margin-top:auto}
+.idea.used{opacity:.6}
+
+.theme-form{display:flex;flex-wrap:wrap;gap:10px;align-items:flex-end;background:var(--surface);border:1px solid var(--line);border-radius:var(--r);padding:14px}
+.themes{display:flex;flex-direction:column;gap:8px}
+.theme{display:flex;flex-wrap:wrap;align-items:center;gap:8px 12px;background:var(--surface);border:1px solid var(--line);border-left:4px solid var(--wall);border-radius:10px;padding:10px 14px}
+.theme.past{opacity:.55;border-left-color:var(--line)}
+.theme.soon{border-left-color:var(--wood)}
+.theme p{margin:0;font-weight:800;flex:1 1 200px;min-width:0;overflow-wrap:anywhere}
+.theme .when-tag{font-size:12px;font-weight:800;color:var(--muted)}
+.ai-row{display:flex;flex-wrap:wrap;gap:8px;align-items:flex-end;background:var(--wall-soft);border-radius:10px;padding:10px 12px}
+.ai-row .field{flex:1 1 240px}
+.preview-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));gap:12px}
+.mock{border:1px solid var(--line);border-radius:12px;background:var(--surface);overflow:hidden;font-size:13px;min-width:0}
+.mock-label{font-size:11px;font-weight:800;letter-spacing:.06em;text-transform:uppercase;color:var(--muted);padding:6px 10px;background:var(--surface-2);border-bottom:1px solid var(--line)}
+.mock-head{display:flex;align-items:center;gap:8px;padding:8px 10px;font-weight:800}
+.mock-head small{display:block;font-weight:600;color:var(--muted);font-size:11px}
+.mock-av{width:30px;height:30px;border-radius:50%;background:var(--ink);color:var(--surface);display:grid;place-items:center;font-size:11px;font-weight:800;flex:none}
+.mock-img{min-height:110px;max-width:100%;overflow:hidden;background:var(--surface-2);display:grid;place-items:center;color:var(--muted);text-align:center;padding:12px;font-weight:700}
+.mock-img.has{padding:0;aspect-ratio:4/5}
+.layout.solo{grid-template-columns:minmax(0,1fr)}
+.mock-img img{width:100%;height:100%;object-fit:cover;display:block}
+.mock-cap{padding:6px 10px 10px;white-space:pre-wrap;overflow-wrap:anywhere;line-height:1.4}
+.mock-cap .more{color:var(--muted);font-weight:600}
+.mock-icons{padding:6px 10px 0;font-size:15px;letter-spacing:8px}
+.warns{display:flex;flex-direction:column;gap:3px;background:var(--warn-soft);color:var(--warn);border-radius:10px;padding:8px 12px;font-size:13px;font-weight:700}
+.counts{font-size:12px;font-weight:700;color:var(--muted);font-variant-numeric:tabular-nums}
+.consent{display:flex;gap:8px;align-items:center;font-size:14px;font-weight:700;background:var(--wall-soft);border-radius:10px;padding:8px 12px;cursor:pointer}
+.consent.missing{background:var(--warn-soft);color:var(--warn)}
+.tweaks{display:flex;flex-wrap:wrap;gap:6px;align-items:center}
+.tweak-box{display:flex;flex-direction:column;gap:8px;background:var(--wall-soft);border-radius:10px;padding:10px 12px}
+.tweak-box textarea{width:100%;min-height:160px;border:1px solid var(--line);border-radius:8px;padding:10px;background:var(--surface);resize:vertical}
+.day.drop{outline:2px dashed var(--wall);outline-offset:-2px;background:var(--wall-soft)}
+.post[draggable="true"]{cursor:grab}
+.review-bar{display:flex;flex-wrap:wrap;gap:8px;align-items:center;justify-content:space-between;background:var(--wall-soft);border-radius:var(--r);padding:10px 14px;font-weight:800}
+.picker{display:flex;flex-direction:column;gap:10px}
+.fresh{display:flex;flex-direction:column;gap:12px;border-left:4px solid var(--wall)}
+.fresh h2{margin:0}
+.fresh-row{display:flex;gap:12px;align-items:flex-start;border:1px solid var(--line);background:var(--surface-2);border-radius:10px;padding:10px 12px}
+.fresh-row input[type=text]{border:1px solid var(--line);border-radius:8px;padding:7px 10px;background:var(--surface);width:100%;margin-top:6px}
+.fresh-row .ai-tick{display:flex;gap:6px;align-items:center;margin:6px 0}
+.fresh-row .actions{margin-top:2px}
+.vid{font-size:22px}
+.vid-big{display:flex;flex-direction:column;align-items:center;gap:4px;font-size:40px}
+.vid-big small{font-size:13px;font-weight:700;color:var(--muted)}
+.paste-row{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.paste-row input{flex:1 1 180px;min-width:0;border:1px solid var(--line);border-radius:999px;padding:7px 14px;background:var(--surface)}
+.pick-list{display:flex;flex-direction:column;gap:6px;max-height:320px;overflow-y:auto}
+.pick-main{display:flex;align-items:center;gap:12px;flex:1;min-width:0;border:0;background:none;padding:0;text-align:left;color:inherit}
+.pick-main[disabled]{opacity:.5;cursor:default}
+.pick-row{display:flex;flex-direction:row;align-items:center;gap:12px;text-align:left;border:1px solid var(--line);background:var(--surface-2);border-radius:10px;padding:8px 12px}
+.pick-row:hover{border-color:var(--wall)}
+.pick-row[disabled]{opacity:.5;cursor:default}
+.pick-name{font-weight:800;overflow-wrap:anywhere}
+.pick-text{display:flex;flex-direction:column;gap:2px;min-width:0}
+.pthumb,.cthumb{flex:none;border-radius:8px;overflow:hidden;background:var(--surface-2);border:1px solid var(--line);display:grid;place-items:center;font-size:20px}
+.pthumb{width:64px;height:64px}
+.cthumb{width:28px;height:28px;border-radius:6px;font-size:14px}
+.pthumb img,.cthumb img{width:100%;height:100%;object-fit:cover;display:block}
+.tspin{width:18px;height:18px;border-radius:50%;border:2px solid var(--line);border-top-color:var(--wall)}
+@media (prefers-reduced-motion:no-preference){.tspin{animation:spin .8s linear infinite}}
+.links{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.link-chip{display:inline-flex;align-items:center;gap:6px;border:1px solid var(--line);background:var(--surface-2);border-radius:999px;padding:4px 6px 4px 4px;font-size:13px;font-weight:700;max-width:100%}
+.link-chip a{color:var(--wall);overflow:hidden;text-overflow:ellipsis;white-space:nowrap;max-width:220px}
+.link-chip button{border:0;background:none;font-weight:800;color:var(--muted);width:22px;height:22px;border-radius:50%}
+.link-add{display:flex;gap:6px;flex:1 1 260px;min-width:0}
+.link-add input{flex:1;min-width:0;border:1px solid var(--line);border-radius:999px;padding:6px 12px;background:var(--surface);font-size:13px}
+.err{background:var(--warn-soft);color:var(--warn);border-radius:10px;padding:10px 12px;font-size:14px;font-weight:600}
+.busy{display:inline-flex;align-items:center;gap:8px;font-size:13px;font-weight:700;color:var(--sched)}
+.busy::before{content:"";width:14px;height:14px;border-radius:50%;border:2px solid var(--sched-soft);border-top-color:var(--sched)}
+@media (prefers-reduced-motion:no-preference){.busy::before{animation:spin .8s linear infinite}}
+@keyframes spin{to{transform:rotate(360deg)}}
+.tiles{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px}
+.tile{background:var(--surface);border:1px solid var(--line);border-radius:var(--r);padding:12px 14px;display:flex;flex-direction:column;gap:2px}
+.tile b{font-family:var(--display);font-weight:400;font-size:34px;line-height:1;font-variant-numeric:tabular-nums}
+.tile span{font-size:12px;font-weight:800;letter-spacing:.06em;text-transform:uppercase;color:var(--muted)}
+.seg{display:inline-flex;border:1px solid var(--line);border-radius:999px;overflow:hidden;background:var(--surface)}
+.seg button{border:0;background:none;padding:6px 14px;font-weight:800;font-size:13px;color:var(--muted)}
+.seg button[aria-pressed="true"]{background:var(--wall);color:var(--surface)}
+.stat-table-wrap{overflow-x:auto;background:var(--surface);border:1px solid var(--line);border-radius:var(--r)}
+table.stats{width:100%;border-collapse:collapse;font-size:14px;min-width:640px}
+table.stats th{font-size:11px;letter-spacing:.06em;text-transform:uppercase;color:var(--muted);text-align:left;padding:10px 12px;border-bottom:1px solid var(--line);white-space:nowrap}
+table.stats td{padding:10px 12px;border-bottom:1px solid var(--line);vertical-align:top}
+table.stats tr:last-child td{border-bottom:0}
+table.stats td.num{font-variant-numeric:tabular-nums;white-space:nowrap;font-weight:700}
+table.stats .snip{max-width:340px;overflow:hidden;text-overflow:ellipsis;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;color:var(--ink)}
+table.stats a{color:var(--wall);font-weight:700;font-size:12px}
+.top-badge{display:inline-block;background:var(--wood-soft);color:var(--wood);border-radius:999px;padding:1px 8px;font-size:11px;font-weight:800;margin-left:6px}
+.statline{display:flex;flex-wrap:wrap;gap:6px 14px;font-size:13px;font-weight:700;color:var(--muted);background:var(--surface-2);border-radius:10px;padding:8px 12px}
+.statline b{color:var(--ink);font-variant-numeric:tabular-nums}
+.tab .ti,.tab .short{display:none}
+@media (max-width:640px){
+  body{padding-block:12px calc(92px + env(safe-area-inset-bottom,0px))}
+  .wrap{gap:14px}
+  .top{flex-wrap:nowrap;align-items:center}
+  .brand{gap:10px;min-width:0}
+  .mark{width:38px;height:38px}
+  .mark svg{width:26px;height:26px}
+  .brand h1{font-size:26px;line-height:1;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .brand p{display:none}
+  .summary{display:none}
+  #newBtn{position:fixed;z-index:15;right:max(16px,env(safe-area-inset-right,0px));bottom:calc(78px + env(safe-area-inset-bottom,0px));width:56px;height:56px;padding:0;justify-content:center;border-radius:50%;box-shadow:0 6px 18px rgba(0,0,0,.25)}
+  #newBtn .plus{font-size:30px;line-height:1;font-weight:400}
+  #newBtn .nb-label{display:none}
+  .tabs{position:fixed;z-index:14;left:0;right:0;bottom:0;display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:0;background:var(--surface);border-top:1px solid var(--line);border-bottom:0;
+    padding:4px max(4px,env(safe-area-inset-right,0px)) calc(4px + env(safe-area-inset-bottom,0px)) max(4px,env(safe-area-inset-left,0px))}
+  .tab{display:flex;flex-direction:column;align-items:center;gap:2px;padding:6px 0 4px;margin:0;border-bottom:0;border-top:3px solid transparent;font-size:11px;position:relative;min-width:0}
+  .tab[aria-selected="true"]{border-top-color:var(--wood);border-bottom:0;color:var(--ink)}
+  .tab .ti{display:block;font-size:20px;line-height:1.1}
+  .tab .long{display:none}
+  .tab .short{display:inline}
+  .tab .tl{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:100%}
+  .tab .count{position:absolute;top:2px;left:calc(50% + 6px);margin:0;padding:0 5px;font-size:10px;line-height:16px;min-width:16px;text-align:center;background:var(--wood);color:var(--surface)}
+  .toast{bottom:calc(150px + env(safe-area-inset-bottom,0px))}
+  .list-head h2{font-size:24px}
+  .h1-sub{display:none}
+  .rn-label{display:none}
+  [data-act="rename"]{width:40px;height:40px;padding:0;justify-content:center;flex:none;font-size:16px}
+  .pthumb{width:56px;height:56px}
+  .pick-row,.lib-row{padding:8px;gap:10px}
+  .pick-main{gap:10px}
+  .layout{display:flex;flex-direction:column}
+  #calPanel{order:2}
+  .day{min-height:38px}
+}
+.today{display:flex;flex-direction:column;gap:10px;border-left:4px solid var(--wood)}
+.today h2{font-size:26px}
+.today-list{display:flex;flex-direction:column;gap:6px}
+.today-item{display:flex;align-items:center;gap:10px;text-align:left;border:1px solid var(--line);background:var(--surface-2);border-radius:10px;padding:10px 12px;font-weight:700;font-size:14px}
+.today-item:hover{border-color:var(--wall)}
+.today-item .ti2{font-size:18px}
+.today-item .chev{margin-left:auto;color:var(--muted);font-size:20px;line-height:1}
+.lib{display:flex;flex-direction:column;gap:6px}
+.sugg{display:flex;flex-direction:column;gap:4px;margin-top:4px}
+.lib-row{display:flex;align-items:center;gap:12px;background:var(--surface);border:1px solid var(--line);border-radius:10px;padding:8px 10px}
+.toast{display:flex;align-items:center;gap:12px}
+.toast-undo{border:0;background:none;color:var(--wood);font-weight:800;font-size:14px;padding:2px 4px;text-decoration:underline}
+.toast{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(20px + env(safe-area-inset-bottom,0px));background:var(--ink);color:var(--bg);padding:10px 18px;border-radius:999px;font-weight:700;font-size:14px;z-index:20}
+@media (prefers-reduced-motion:no-preference){.post{transition:box-shadow .3s}}
 </style>
-</head>
-<body>
-<header>
-  <svg class="logo" viewBox="0 0 40 40" aria-hidden="true"><circle cx="20" cy="20" r="19" fill="#1f4a6b"/><path d="M16 33h8l-1.4-15h-5.2z" fill="#fff"/><rect x="15.5" y="13" width="9" height="5" rx="1" fill="#f2a93b"/><path d="M14.5 13h11l-5.5-5z" fill="#fff"/><path d="M24.5 15.5 37 11v9z" fill="#f2a93b" opacity=".55"/></svg>
-  <div><h1 id="hTitle">Your posts</h1><small>Little Lighthouse Digital</small></div>
-  <div class="sp"></div>
-  <button id="signOut" class="hide">Sign out</button>
-</header>
-<main>
-  <section id="loading" class="panel"><p class="muted" style="margin:0">Loading…</p></section>
 
-  <section id="login" class="panel hide">
-    <h2>Check and approve your posts</h2>
-    <p class="muted">Pop in your email and we'll send you a sign-in link. No password needed.</p>
-    <form id="loginForm">
-      <input type="email" id="email" required placeholder="you@yourbusiness.co.uk" autocomplete="email">
-      <div class="row" style="margin-top:12px"><button class="btn primary" id="sendBtn">Email me a sign-in link</button></div>
-    </form>
-    <p id="sent" class="hide" style="margin-top:14px">✉️ Link sent. Open the email on this device and tap the link. It can take a minute, and check your junk folder too.</p>
+<div class="wrap">
+  <header class="top">
+    <div class="brand">
+      <div class="mark" aria-hidden="true">
+        <svg viewBox="0 0 40 40" fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M9 30c-2-4-2-9 0-13 1-3 4-5 7-5 2 0 4 1 5 3"/><path d="M8 18c-2 1-3 4-2 6"/><path d="M16 12c-1-2 0-4 2-4"/>
+          <circle cx="13" cy="20" r="1" fill="#fff"/><path d="M31 30c2-4 2-9 0-13-1-3-4-5-7-5"/><path d="M32 18c2 1 3 4 2 6"/>
+          <circle cx="27" cy="20" r="1" fill="#fff"/><path d="M12 30h16"/><path d="M18 25q2 2 4 0"/>
+        </svg>
+      </div>
+      <div>
+        <h1>The Doodle Knot<span class="h1-sub"> · Social Hub</span></h1>
+        <p>Plan it, approve it, and it goes out on Facebook and Instagram.</p>
+      </div>
+    </div>
+    <span class="top-actions"><a class="btn small switch" hidden href="https://claude.ai/artifact/LXPgk8sNYH8beuAmTvyKQ4" target="_blank" rel="noopener" aria-label="Switch to the Spoonbook hub">🥄<span class="sw-l"> Spoonbook</span></a>
+    <button class="btn primary" id="newBtn" type="button" aria-label="New post"><span class="plus" aria-hidden="true">+</span><span class="nb-label"> New post</span></button></span>
+  </header>
+
+  <div id="banner" class="banner" hidden></div>
+
+  <div class="summary" id="summary" aria-live="polite"></div>
+
+  <nav class="tabs" role="tablist" aria-label="Sections">
+    <button class="tab" role="tab" id="tab-plan" data-tab="plan" aria-selected="true"><span class="ti" aria-hidden="true">📅</span><span class="tl"><span class="long">Calendar</span><span class="short">Plan</span></span></button>
+    <button class="tab" role="tab" id="tab-approve" data-tab="approve" aria-selected="false"><span class="ti" aria-hidden="true">✅</span><span class="tl"><span class="long">To approve</span><span class="short">Approve</span></span><span class="count" id="c-approve" hidden></span></button>
+    <button class="tab" role="tab" id="tab-photos" data-tab="photos" aria-selected="false"><span class="ti" aria-hidden="true">📷</span><span class="tl"><span class="long">Photos needed</span><span class="short">Photos</span></span><span class="count" id="c-photos" hidden></span></button>
+    <button class="tab" role="tab" id="tab-ideas" data-tab="ideas" aria-selected="false"><span class="ti" aria-hidden="true">💡</span><span class="tl"><span class="long">Themes &amp; ideas</span><span class="short">Ideas</span></span></button>
+    <button class="tab" role="tab" id="tab-groups" data-tab="groups" aria-selected="false"><span class="ti" aria-hidden="true">👥</span><span class="tl">Groups</span></button>
+    <button class="tab" role="tab" id="tab-stats" data-tab="stats" aria-selected="false"><span class="ti" aria-hidden="true">📊</span><span class="tl">Stats</span></button>
+  </nav>
+
+  <section class="layout" id="view-main">
+    <aside class="panel" id="calPanel">
+      <div class="cal-head">
+        <h2 id="calTitle">Month</h2>
+        <div class="cal-nav">
+          <button class="icon-btn" id="prevM" type="button" aria-label="Previous month">‹</button>
+          <button class="icon-btn" id="nextM" type="button" aria-label="Next month">›</button>
+        </div>
+      </div>
+      <div class="grid" id="calGrid"></div>
+      <div class="legend">
+        <span><i class="dot st-draft"></i>Draft</span>
+        <span><i class="dot st-needs_changes"></i>Needs changes</span>
+        <span><i class="dot st-approved"></i>Approved</span>
+        <span><i class="dot st-scheduled"></i>Scheduled</span>
+        <span><i class="dot st-posted"></i>Posted</span>
+      </div>
+      <div class="flow">
+        <h3>How it works</h3>
+        <ol>
+          <li><strong>Write or jot an idea.</strong> Add a post here, or ask Claude to write some.</li>
+          <li><strong>Add a photo link</strong> from the Social Media folder in Google Drive. Instagram won't post without one.</li>
+          <li><strong>Heather approves</strong>, or asks for changes.</li>
+          <li><strong>That's it.</strong> Approving books it into Metricool at the best time that day, and it goes out automatically.</li>
+        </ol>
+        <p class="note" style="margin:10px 0 0"><strong style="color:var(--ink)">Tips:</strong> on a computer, drag a draft onto a day in the calendar to move it. On your phone, open this page in Safari or Chrome and choose <strong style="color:var(--ink)">Add to Home Screen</strong> to use it like an app.</p>
+        <ol hidden>
+        </ol>
+      </div>
+    </aside>
+    <div class="list" id="listArea"></div>
   </section>
 
-  <section id="noaccess" class="panel hide">
-    <h2>We can't find your posts</h2>
-    <p class="muted">You're signed in as <b id="whoami"></b>, but that email isn't linked to a business yet. If you use a different email for work, sign out and try that one, or let us know.</p>
+  <section id="view-ideas" hidden>
+    <div class="list">
+      <div class="list-head"><h2>Themes to focus on</h2><span class="note">Claude builds the Monday and Thursday drafts around any theme that's running.</span></div>
+      <form class="theme-form" id="themeForm">
+        <label class="field" style="flex:1 1 260px">Theme<input id="themeText" type="text" maxlength="200" placeholder="e.g. Christmas gifts for dog lovers"></label>
+        <label class="field">From<input id="themeFrom" type="date"></label>
+        <label class="field">Until<input id="themeTo" type="date"></label>
+        <button class="btn primary" type="submit">Add theme</button>
+      </form>
+      <div class="themes" id="themeList"></div>
+    </div>
+    <div class="list" style="margin-top:28px">
+      <div class="list-head"><h2>Ideas board</h2><span class="note">Jot anything down. Turn the good ones into posts.</span></div>
+      <form class="idea-form" id="ideaForm">
+        <input id="ideaInput" type="text" maxlength="300" placeholder="e.g. Before and after of a doodle groom" aria-label="New idea">
+        <button class="btn primary" type="submit">Add idea</button>
+      </form>
+      <div class="ideas" id="ideaList"></div>
+    </div>
   </section>
 
-  <section id="app" class="hide">
-    <div class="nav hide" id="adminNav"></div>
-    <div id="toolbar"></div>
-    <div class="tabs" id="tabs"></div>
-    <div id="list"></div>
+  <section id="view-stats" hidden>
+    <div class="list">
+      <div class="list-head"><h2>How posts are doing</h2>
+        <span class="actions"><span class="seg" role="group" aria-label="Period"><button type="button" data-period="7">7 days</button><button type="button" data-period="30">30 days</button><button type="button" data-period="90">90 days</button></span>
+        <button class="btn small" type="button" data-act="statsrefresh">Refresh</button></span></div>
+      <div id="statsBody"></div>
+      <p class="note">Figures come from Metricool, which updates them a few times a day, so a post can show low numbers for its first day. Reach is the number of people who saw a post.</p>
+    </div>
   </section>
 
-  <footer>Made by <a href="https://www.littlelighthousedigital.co.uk" target="_blank" rel="noopener">Little Lighthouse Digital</a></footer>
-</main>
-<div id="sheetHost"></div>
-<div class="toast" id="toast"></div>
+  <section id="view-groups" hidden>
+    <div class="list">
+      <div class="list-head"><h2>Facebook groups</h2><span class="note">Facebook doesn't let any app post to groups, so you share by hand. This keeps it quick and tracks where each post has gone.</span></div>
+      <form class="theme-form" id="groupForm">
+        <label class="field" style="flex:1 1 200px">Group name<input id="groupName" type="text" maxlength="100" placeholder="e.g. Northwich Community Noticeboard"></label>
+        <label class="field" style="flex:2 1 260px">Group link<input id="groupUrl" type="url" placeholder="https://www.facebook.com/groups/..."></label>
+        <label class="field" style="flex:0 1 150px">Days between posts<input id="groupGap" type="number" min="0" max="60" step="1" placeholder="No limit"></label>
+        <label class="field" style="flex:1 1 100%">Always add to the end of posts in this group (optional)<textarea id="groupFooter" maxlength="400" style="min-height:64px;border:1px solid var(--line);border-radius:8px;padding:8px 10px;background:var(--surface-2);font-weight:600;text-transform:none;letter-spacing:0;color:var(--ink)" placeholder="e.g. 📍 The Doodle Knot, 83 Witton Street, Northwich&#10;🌐 thedoodleknot.co.uk"></textarea></label>
+        <label class="checks" style="font-size:14px"><input type="checkbox" id="groupNoShare"> Must be posted fresh (no shared posts)</label>
+        <button class="btn primary" type="submit">Add group</button>
+      </form>
+      <div class="themes" id="groupList"></div>
+      <div class="panel note"><strong style="color:var(--ink)">How to share a post:</strong> once a post is booked or posted, tap <strong style="color:var(--ink)">Share to groups</strong> on it. Copy the caption, open each group, paste, add the photo, and tick it off. Where a group allows it, sharing the live Page post from Facebook (Share → Share to a group) keeps all the likes on your Page. Groups marked "post fresh" don't allow that.</div>
+    </div>
+  </section>
+</div>
+
+<div class="toast" id="toast" hidden></div>
 
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script src="shim.js"></script>
 <script>
-const SUPABASE_URL = "https://gviqqwnajwglygwrcwla.supabase.co";
-const SUPABASE_KEY = "sb_publishable_G0tIVFSShm88bctxOeFL1Q_p1xnbIrt";
-const BUCKET = 'sm-media';
-const sb = supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
-const $ = id => document.getElementById(id);
-const show = (id, on=true) => $(id).classList.toggle('hide', !on);
-
-let me = null, isAdmin = false, posts = [], clients = [], logins = [];
-let tab = 'todo', view = 'posts', clientFilter = '', openAsk = null, expanded = new Set();
-const urlCache = {};
-
-const LABEL = {to_approve:'Needs your OK', changes_requested:'Changes asked for', approved:'Approved', scheduled:'Booked in', posted:'Posted', declined:'Not posting'};
-const ALABEL = {to_approve:'With customer', changes_requested:'Changes asked', approved:'Approved', scheduled:'Booked in', posted:'Posted', declined:'Declined'};
-const NET = {facebook:'Facebook', instagram:'Instagram', tiktok:'TikTok', linkedin:'LinkedIn'};
-
-function toast(msg){const t=$('toast');t.textContent=msg;t.classList.add('show');clearTimeout(t._h);t._h=setTimeout(()=>t.classList.remove('show'),3400)}
-function esc(s){return String(s??'').replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]))}
-function when(p){
-  const d = new Date(p.post_date+'T'+(p.post_time||'12:00'));
-  const day = d.toLocaleDateString('en-GB',{weekday:'short',day:'numeric',month:'short'});
-  const t = d.toLocaleTimeString('en-GB',{hour:'numeric',minute:'2-digit',hour12:true}).replace(':00','').replace(' ','');
-  return day+' · '+t;
-}
-function bucket(p){
-  if (['to_approve','changes_requested'].includes(p.status)) return 'todo';
-  if (['approved','scheduled'].includes(p.status)) return 'ok';
-  return 'done';
-}
-function abucket(p){
-  if (p.status==='changes_requested') return 'act';
-  if (p.status==='to_approve') return 'wait';
-  if (['approved','scheduled'].includes(p.status)) return 'ok';
-  return 'done';
-}
-const clientName = id => (clients.find(c=>c.id===id)||{}).name || '';
-
-/* ---------- images (private storage, signed links) ---------- */
-function isStoragePath(v){ return v && !/^(https?:|data:|previews\/)/.test(v); }
-async function signAll(list){
-  const need = [...new Set(list.map(p=>p.preview_image).filter(v=>isStoragePath(v) && !(urlCache[v] && urlCache[v].exp > Date.now())))];
-  if (!need.length) return;
-  const { data } = await sb.storage.from(BUCKET).createSignedUrls(need, 3600);
-  (data||[]).forEach(d => { if (d.signedUrl) urlCache[d.path] = { url: d.signedUrl, exp: Date.now() + 50*60*1000 }; });
-}
-function imgSrc(v){ if (!v) return ''; if (!isStoragePath(v)) return v; return urlCache[v]?.url || ''; }
-
-async function resizeToJpeg(file, max=1350){
-  const bmp = await createImageBitmap(file);
-  const s = Math.min(1, max / Math.max(bmp.width, bmp.height));
-  const c = document.createElement('canvas'); c.width = Math.round(bmp.width*s); c.height = Math.round(bmp.height*s);
-  c.getContext('2d').drawImage(bmp, 0, 0, c.width, c.height);
-  return await new Promise(r => c.toBlob(r, 'image/jpeg', 0.85));
-}
-async function uploadImage(clientId, blob){
-  const path = `${clientId}/${Date.now()}-${Math.random().toString(36).slice(2,8)}.jpg`;
-  const { error } = await sb.storage.from(BUCKET).upload(path, blob, { contentType:'image/jpeg', upsert:false });
-  if (error) throw error;
-  return path;
-}
-/* one-off: move old public preview images into private storage */
-async function migratePreviews(){
-  const old = posts.filter(p => (p.preview_image||'').startsWith('previews/'));
-  for (const p of old){
-    try{
-      const r = await fetch(p.preview_image); if (!r.ok) continue;
-      const path = await uploadImage(p.client_id, await r.blob());
-      await sb.from('sm_posts').update({ preview_image: path }).eq('id', p.id);
-      p.preview_image = path;
-    }catch(e){ console.warn('migrate', p.id, e); }
+/* Phone fix: some apps show this page at desktop width, zoomed out. If the device is a phone
+   but the page is laid out much wider, zoom it back to phone size and switch on the phone layout. */
+(function(){
+  let forced=false; const saved=[];
+  function fit(){
+    const sw=Math.min(screen.width||0,screen.height||0)||screen.width, w=document.documentElement.clientWidth||innerWidth;
+    const coarse=matchMedia("(pointer:coarse)").matches;
+    const phone=coarse&&sw>0&&sw<600&&w>sw*1.25;
+    const de=document.documentElement;
+    if(phone){
+      const portrait=matchMedia("(orientation:portrait)").matches;
+      const target=portrait?sw:Math.max(screen.width,screen.height);
+      de.style.zoom=String(Math.max(1,w/target));
+      if(!forced){ forced=true;
+        for(const sh of document.styleSheets){ let rules; try{rules=sh.cssRules}catch(e){continue}
+          for(const r of rules){ if(r.media&&/max-width/.test(r.media.mediaText)){ saved.push([r,r.media.mediaText]); r.media.mediaText="all"; } } }
+        de.classList.add("force-phone"); }
+    } else if(forced){ de.style.zoom=""; saved.forEach(([r,t])=>{ r.media.mediaText=t; }); saved.length=0; forced=false; de.classList.remove("force-phone"); }
   }
-  if (old.length){ await signAll(posts); render(); }
-}
+  fit(); addEventListener("resize",fit);
+})();
 
-/* ---------- auth + loading ---------- */
-async function start(){
-  const { data:{ session } } = await sb.auth.getSession();
-  sb.auth.onAuthStateChange((ev, s) => { if (ev==='SIGNED_IN' && !me) route(s); if (ev==='SIGNED_OUT'){ me=null; route(null); } });
-  route(session);
-}
-async function route(session){
-  show('loading', false);
-  if (!session){ show('login'); show('app',false); show('noaccess',false); show('signOut',false); return; }
-  me = session.user; show('login', false); show('signOut');
-  if (location.hash || location.search) history.replaceState(null,'',location.pathname);
-  const a = await sb.rpc('sm_is_admin'); isAdmin = a.data === true;
-  if (isAdmin){ tab = 'act'; }
-  await load();
-  if (isAdmin) migratePreviews();
-}
-async function load(){
-  const q = [
-    sb.from('sm_clients').select('id,name,slug,metricool_blog_id').order('name'),
-    sb.from('sm_posts').select('*').order('post_date').order('post_time')
-  ];
-  if (isAdmin) q.push(sb.from('sm_client_users').select('id,client_id,email,display_name').order('email'));
-  const [c, p, u] = await Promise.all(q);
-  if (c.error || p.error){ toast('Couldn\'t load. Please refresh.'); return; }
-  clients = c.data; posts = p.data; logins = u?.data || [];
-  if (!isAdmin && !clients.length){ $('whoami').textContent = me.email; show('noaccess'); show('app',false); return; }
-  $('hTitle').textContent = isAdmin ? 'Admin' : (clients.length===1 ? clients[0].name : 'Your posts');
-  if (!isAdmin && tab==='todo' && !posts.some(x=>bucket(x)==='todo')) tab = 'ok';
-  await signAll(posts);
-  show('app'); render();
-}
-
-/* ---------- rendering ---------- */
-function render(){
-  show('adminNav', isAdmin);
-  if (isAdmin){
-    $('adminNav').innerHTML = [['posts','Posts'],['clients','Clients']].map(([k,l]) => `<button class="tab ${view===k?'on':''}" data-view="${k}">${l}</button>`).join('');
-    if (view==='clients') return renderClients();
-    return renderAdminPosts();
-  }
-  $('toolbar').innerHTML = '';
-  const n = k => posts.filter(p=>bucket(p)===k).length;
-  $('tabs').innerHTML = [['todo','To check'],['ok','Approved'],['done','Past']].map(([k,l]) =>
-    `<button class="tab ${tab===k?'on':''}" data-tab="${k}">${l}<b>${n(k)}</b></button>`).join('');
-  const list = posts.filter(p=>bucket(p)===tab);
-  if (tab==='done') list.reverse();
-  if (!list.length){ $('list').innerHTML = empty(tab==='todo' ? 'All caught up. Nothing waiting for you right now.' : 'Nothing here yet.', tab==='todo'?'🎉':'🗓️'); return; }
-  $('list').innerHTML = list.map(p=>card(p,false)).join('');
-}
-const empty = (msg, icon='🗓️') => `<div class="panel empty"><div style="font-size:34px">${icon}</div><p>${msg}</p></div>`;
-
-function renderAdminPosts(){
-  $('toolbar').innerHTML = `<div class="bar">
-    <select id="clientSel"><option value="">All clients</option>${clients.map(c=>`<option value="${c.id}" ${clientFilter===c.id?'selected':''}>${esc(c.name)}</option>`).join('')}</select>
-    <button class="btn primary" data-act="new">＋ New post</button></div>`;
-  const mine = posts.filter(p=>!clientFilter || p.client_id===clientFilter);
-  const n = k => mine.filter(p=>abucket(p)===k).length;
-  $('tabs').innerHTML = [['act','Changes asked'],['wait','With customer'],['ok','Approved'],['done','Past']].map(([k,l]) =>
-    `<button class="tab ${tab===k?'on':''}" data-tab="${k}">${l}<b>${n(k)}</b></button>`).join('');
-  const list = mine.filter(p=>abucket(p)===tab);
-  if (tab==='done') list.reverse();
-  if (!list.length){ $('list').innerHTML = empty(tab==='act' ? 'No change requests. Nice.' : 'Nothing here.', tab==='act'?'✅':'🗓️'); return; }
-  $('list').innerHTML = list.map(p=>card(p,true)).join('');
-}
-
-function card(p, admin){
-  const long = (p.caption||'').length > 260 && !expanded.has(p.id);
-  const nets = (p.networks||[]).map(n=>NET[n]||n).join(' + ');
-  const canAct = ['to_approve','changes_requested'].includes(p.status);
-  const canPull = ['approved','scheduled'].includes(p.status);
-  let note = '';
-  if (admin && p.status==='changes_requested') note = `<div class="req"><b>${esc(clientName(p.client_id))} asked:</b> ${esc(p.change_note||'(no note)')}</div>`;
-  else if (p.status==='changes_requested' && p.change_note) note = `<div class="note"><b>You asked:</b> ${esc(p.change_note)}<br><span class="muted">We'll update it and it'll come back here for you to check.</span></div>`;
-  else if (p.change_result) note = `<div class="note"><b>Updated:</b> ${esc(p.change_result)}</div>`;
-  let extra = '', actions = '';
-  if (admin){
-    const consentTxt = p.needs_consent ? (p.consent_given ? ' · ✓ owner consent' : ' · ⚠ consent not ticked') : '';
-    extra = `<div class="counts" style="padding:0 14px 10px">${esc(p.title||'')}${consentTxt}</div>`;
-    actions = `<div class="actions"><button class="btn primary" data-act="edit" data-id="${p.id}">✎ Edit</button></div>`;
-  } else {
-    extra = p.needs_consent && canAct ? `<label class="consent"><input type="checkbox" data-consent="${p.id}" ${p.consent_given?'checked':''}><span>The dog's owner is happy for this photo to be shared.</span></label>` : '';
-    if (openAsk===p.id) extra += `<div class="ask"><textarea id="ask-${p.id}" placeholder="What would you like changed? e.g. use a different photo, mention our Saturday slots…"></textarea><div class="row" style="margin-top:8px"><button class="btn primary" data-act="send" data-id="${p.id}">Send</button><button class="btn ghost" data-act="cancel">Cancel</button></div></div>`;
-    else if (canAct) actions = `<div class="actions"><button class="btn go" data-act="approve" data-id="${p.id}">✓ Approve</button><button class="btn ghost" data-act="ask" data-id="${p.id}">✎ Ask for changes</button></div>`;
-    else if (canPull) actions = `<div class="actions"><button class="btn ghost" data-act="ask" data-id="${p.id}">✎ Ask for changes</button><button class="btn ghost" data-act="pull" data-id="${p.id}">↩ Pull back</button></div>`;
-  }
-  const src = imgSrc(p.preview_image);
-  return `<article class="post">
-    <div class="top"><div>${admin?`<div class="client">${esc(clientName(p.client_id))}</div>`:''}<div class="when">${when(p)}</div><div class="nets">${esc(nets)}</div></div><span class="pill s-${p.status}">${(admin?ALABEL:LABEL)[p.status]||p.status}</span></div>
-    ${src?`<div class="media"><img src="${esc(src)}" alt="${esc(p.title)}" loading="lazy">${p.is_video?'<span class="vid">▶ Video · still shown</span>':''}</div>`:''}
-    <div class="cap ${long?'clip':''}">${esc(p.caption)}</div>
-    ${(p.caption||'').length>260?`<button class="more" data-act="more" data-id="${p.id}">${long?'Show all':'Show less'}</button>`:''}
-    ${note}${extra}${actions}
-  </article>`;
-}
-
-function renderClients(){
-  $('tabs').innerHTML = '';
-  $('toolbar').innerHTML = `<div class="cl"><h3>Add a client</h3><div class="row"><input type="text" id="newClient" placeholder="Business name" style="flex:1"><button class="btn primary" data-act="addclient">Add</button></div></div>`;
-  $('list').innerHTML = clients.map(c => {
-    const ps = posts.filter(p=>p.client_id===c.id);
-    const cnt = k => ps.filter(p=>abucket(p)===k).length;
-    const us = logins.filter(u=>u.client_id===c.id);
-    return `<div class="cl"><h3>${esc(c.name)}</h3>
-      <div class="counts"><b>${cnt('act')}</b> changes asked · <b>${cnt('wait')}</b> with customer · <b>${cnt('ok')}</b> approved</div>
-      <div style="margin-top:10px;font-size:13.5px;font-weight:650">Who can sign in</div>
-      <div>${us.map(u=>`<span class="chip">${esc(u.email)}<button title="Remove" data-act="rmlogin" data-id="${u.id}">×</button></span>`).join('') || '<span class="muted" style="font-size:14px">No one yet</span>'}</div>
-      <div class="row" style="margin-top:8px"><input type="email" id="addemail-${c.id}" placeholder="email@business.co.uk" style="flex:1;padding:9px 10px;border:1px solid #cfc7ba;border-radius:10px;font:inherit"><button class="btn ghost" data-act="addlogin" data-id="${c.id}">Add login</button></div>
-      <div class="row" style="margin-top:10px"><button class="btn ghost" data-act="filter" data-id="${c.id}">See posts</button></div>
-    </div>`;
-  }).join('') || empty('No clients yet.');
-}
-
-/* ---------- admin post editor ---------- */
-let draft = null, newImage = null;
-function openEditor(p){
-  newImage = null;
-  draft = p ? {...p} : { id:'', client_id: clientFilter || clients[0]?.id, title:'', caption:'', post_date: new Date(Date.now()+864e5*3).toISOString().slice(0,10), post_time:'10:00', networks:['facebook'], is_video:false, needs_consent:true, consent_given:false, status:'to_approve', preview_image:null, change_note:null, change_result:null };
-  const src = imgSrc(draft.preview_image);
-  const nets = ['facebook','instagram'];
-  $('sheetHost').innerHTML = `<div class="sheet" id="sheet"><div class="panel">
-    <h2>${p?'Edit post':'New post'}</h2>
-    ${p && p.status==='changes_requested' ? `<div class="req" style="margin:0 0 12px"><b>They asked:</b> ${esc(p.change_note||'')}</div>` : ''}
-    <div class="field"><label>Client</label><select id="eClient">${clients.map(c=>`<option value="${c.id}" ${draft.client_id===c.id?'selected':''}>${esc(c.name)}</option>`).join('')}</select></div>
-    <div class="field"><label>Short title (only you see this)</label><input type="text" id="eTitle" value="${esc(draft.title)}" style="width:100%"></div>
-    <div class="row field"><div><label>Date</label><input type="date" id="eDate" value="${draft.post_date}"></div><div><label>Time</label><input type="time" id="eTime" value="${(draft.post_time||'10:00').slice(0,5)}"></div></div>
-    <div class="field"><label>Post to</label><div class="checks">${nets.map(n=>`<label><input type="checkbox" class="eNet" value="${n}" ${draft.networks?.includes(n)?'checked':''}>${NET[n]}</label>`).join('')}
-      <label><input type="checkbox" id="eVideo" ${draft.is_video?'checked':''}>It's a video</label>
-      <label><input type="checkbox" id="eConsent" ${draft.needs_consent?'checked':''}>Needs owner consent tick</label></div></div>
-    <div class="field"><label>Photo${draft.is_video?' (still for the video)':''}</label>
-      <img class="thumb ${src?'':'hide'}" id="eThumb" src="${esc(src)}" alt="">
-      <input type="file" id="eFile" accept="image/*"></div>
-    <div class="field"><label>Caption</label><textarea id="eCaption" style="min-height:220px">${esc(draft.caption)}</textarea></div>
-    <div class="field"><label>Status</label><select id="eStatus">${Object.entries(ALABEL).map(([k,l])=>`<option value="${k}" ${draft.status===k?'selected':''}>${l}</option>`).join('')}</select></div>
-    ${p && p.status==='changes_requested' ? `<div class="field"><label>What did you change? (the customer sees this)</label><input type="text" id="eResult" style="width:100%" placeholder="e.g. Swapped to the finished photo"></div>` : ''}
-    <div class="row" style="margin-top:6px">
-      ${p && p.status==='changes_requested' ? `<button class="btn go" data-act="savesend">Save & send back to customer</button>` : ''}
-      <button class="btn primary" data-act="save">${p?'Save':'Create & send for approval'}</button>
-      <button class="btn ghost" data-act="close">Cancel</button>
-      ${p?`<button class="btn ghost danger" data-act="delpost" style="margin-left:auto">Delete</button>`:''}
-    </div>
-  </div></div>`;
-  $('eFile').onchange = e => { const f = e.target.files[0]; if (!f) return; newImage = f; const t=$('eThumb'); t.src = URL.createObjectURL(f); t.classList.remove('hide'); };
-}
-function closeEditor(){ $('sheetHost').innerHTML=''; draft=null; newImage=null; }
-async function saveEditor(sendBack){
-  const v = {
-    client_id: $('eClient').value, title: $('eTitle').value.trim(), caption: $('eCaption').value,
-    post_date: $('eDate').value, post_time: $('eTime').value, networks: [...document.querySelectorAll('.eNet:checked')].map(x=>x.value),
-    is_video: $('eVideo').checked, needs_consent: $('eConsent').checked, status: $('eStatus').value, updated_at: new Date().toISOString()
+(function(){
+  const STATUS = {
+    draft:{label:"Draft"}, needs_changes:{label:"Needs changes"}, approved:{label:"Approved"},
+    scheduled:{label:"Scheduled"}, posted:{label:"Posted"}
   };
-  if (!v.post_date || !v.networks.length){ toast('Pick a date and at least one network.'); return false; }
-  if (newImage){ try { v.preview_image = await uploadImage(v.client_id, await resizeToJpeg(newImage)); } catch(e){ toast('Photo upload failed: '+e.message); return false; } }
-  const hist = (draft.history||[]).slice();
-  if (sendBack){
-    v.status = 'to_approve'; v.change_result = ($('eResult')?.value||'').trim() || 'Updated as you asked';
-    hist.push({at:new Date().toISOString(), by:me.email, action:'changes_made', note:v.change_result});
-    if (v.needs_consent) v.consent_given = draft.consent_given;
+  const MONTHS=["January","February","March","April","May","June","July","August","September","October","November","December"];
+  const DAYS=["Mon","Tue","Wed","Thu","Fri","Sat","Sun"];
+  const $=s=>document.querySelector(s);
+  const esc=s=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+
+  const today=new Date(); const todayKey=key(today.getFullYear(),today.getMonth(),today.getDate());
+  function key(y,m,d){return y+"-"+String(m+1).padStart(2,"0")+"-"+String(d).padStart(2,"0")}
+  function fmtDate(k){ if(!k) return "No date"; const [y,m,d]=k.split("-").map(Number); const dt=new Date(y,m-1,d);
+    return dt.toLocaleDateString("en-GB",{weekday:"short",day:"numeric",month:"short"}); }
+  function fmtTime(t){ if(!t) return ""; const [h,mi]=t.split(":").map(Number); const ap=h>=12?"pm":"am"; const hh=((h+11)%12)+1; return hh+(mi?":"+String(mi).padStart(2,"0"):"")+ap; }
+
+  const state={ sugg:{}, suggesting:false, savingAll:false, renaming:null, renameBusy:false, libAll:false, previewing:new Set(), thumbs:{}, tweak:null, review:{on:false,idx:0}, drive:{files:[],loaded:false,loading:false,error:""}, driveOk:false, picking:null, pickQuery:"", insights:null, posts:[], ideas:[], themes:[], groups:[], period:30, stats:{fb:[],ig:[],loaded:false,loading:false,error:"",loadedAt:0}, sharing:new Set(), sample:null, drafting:false, loaded:false, tab:"plan", month:today.getMonth(), year:today.getFullYear(), selDay:null,
+    editing:null, changing:null, open:new Set(), creating:null, canWrite:true, db:null, mcp:null, busy:new Map() };
+
+  function toast(msg,undo){ const t=$("#toast"); toast._undo=undo||null;
+    t.innerHTML=`<span>${esc(msg)}</span>${undo?`<button type="button" class="toast-undo" data-act="undo">Undo</button>`:""}`; t.hidden=false;
+    clearTimeout(toast._t); toast._t=setTimeout(()=>{ t.hidden=true; toast._undo=null; },undo?7000:2400); }
+  function banner(msg){ const b=$("#banner"); if(msg){b.textContent=msg;b.hidden=false}else b.hidden=true; }
+
+  const sorted=()=>state.posts.slice().sort((a,b)=>((a.date||"9")+(a.time||"")).localeCompare((b.date||"9")+(b.time||"")));
+  const nets=p=>p.networks||["facebook","instagram"];
+  const needsPhoto=p=>p.status!=="posted" && p.status!=="scheduled" && nets(p).includes("instagram") && !(p.photoLinks||[]).length;
+  const SRV="Metricool Social Media Management", BRAND="7906047", TZ="Europe/London";
+  const MUSIC_FOLDER="1i1mvoxESKaIIdJIQ2sc5IyO-wvJeiF_4";
+  const DRIVE="Google Drive", PHOTO_ROOT="1cWqn7c4by8cHwr0YPilg83rOy5fwHHOx";
+  const isUpcoming=p=>!p.date || p.date>=todayKey;
+
+  /* ---------- rendering ---------- */
+  function renderSummary(){
+    const up=state.posts.filter(isUpcoming);
+    const toApprove=up.filter(p=>p.status==="draft"||p.status==="needs_changes").length;
+    const photos=up.filter(needsPhoto).length;
+    const approved=up.filter(p=>p.status==="approved").length;
+    const sched=up.filter(p=>p.status==="scheduled").length;
+    $("#summary").innerHTML = state.loaded ? `
+      <span class="sum s-warn"><b>${toApprove}</b>to approve</span>
+      <span class="sum s-photo"><b>${photos}</b>need photos</span>
+      <span class="sum s-ok"><b>${approved}</b>ready to schedule</span>
+      <span class="sum s-sched"><b>${sched}</b>scheduled</span>` : `<span class="note">Loading your posts…</span>`;
+    const ca=$("#c-approve"), cp=$("#c-photos");
+    ca.textContent=toApprove; ca.hidden=!toApprove; cp.textContent=photos; cp.hidden=!photos;
   }
-  v.history = hist;
-  let r;
-  if (draft.id) r = await sb.from('sm_posts').update(v).eq('id', draft.id);
-  else { v.id = 'p-' + Date.now().toString(36) + Math.random().toString(36).slice(2,6); v.history = [{at:new Date().toISOString(), by:me.email, action:'created'}]; r = await sb.from('sm_posts').insert(v); }
-  if (r.error){ toast(r.error.message); return false; }
-  toast(sendBack ? 'Sent back to the customer ✓' : 'Saved ✓');
-  closeEditor(); await load(); return true;
-}
 
-/* ---------- customer actions ---------- */
-async function rpc(fn, args, okMsg){
-  const { error } = await sb.rpc(fn, args);
-  if (error){ toast(error.message.replace(/^.*?: /,'')); return false; }
-  if (okMsg) toast(okMsg);
-  await load(); return true;
-}
-function confirmTwice(btn, label, again){
-  if (btn.dataset.sure) return true;
-  btn.dataset.sure = '1'; btn.disabled = false; btn.textContent = again;
-  setTimeout(()=>{ if(btn.isConnected){ delete btn.dataset.sure; btn.textContent=label; } }, 4000);
-  return false;
-}
+  function renderCal(){
+    $("#calTitle").textContent=MONTHS[state.month]+" "+state.year;
+    const g=$("#calGrid"); let h=DAYS.map(d=>`<div class="dow">${d}</div>`).join("");
+    const first=new Date(state.year,state.month,1); const start=(first.getDay()+6)%7;
+    const dim=new Date(state.year,state.month+1,0).getDate();
+    const cells=Math.ceil((start+dim)/7)*7;
+    const byDay={}; state.posts.forEach(p=>{ if(p.date){ (byDay[p.date]=byDay[p.date]||[]).push(p); } });
+    for(let i=0;i<cells;i++){
+      const dt=new Date(state.year,state.month,i-start+1); const k=key(dt.getFullYear(),dt.getMonth(),dt.getDate());
+      const out=dt.getMonth()!==state.month; const ps=byDay[k]||[];
+      const cls=["day",out?"out":"",k===todayKey?"today":"",state.selDay===k?"sel":""].join(" ");
+      h+=`<button type="button" class="${cls}" data-day="${k}" aria-label="${fmtDate(k)}${ps.length?", "+ps.length+" post"+(ps.length>1?"s":""):""}">
+        <span class="n">${dt.getDate()}</span><span class="dots">${ps.map(p=>`<i class="dot st-${p.status}"></i>`).join("")}</span></button>`;
+    }
+    g.innerHTML=h;
+  }
 
-document.addEventListener('click', async e => {
-  const t = e.target.closest('[data-tab],[data-act],[data-view]'); if (!t) return;
-  if (t.dataset.view){ view = t.dataset.view; render(); return; }
-  if (t.dataset.tab){ tab = t.dataset.tab; openAsk=null; render(); return; }
-  const id = t.dataset.id, act = t.dataset.act;
-  if (act==='more'){ expanded.has(id)?expanded.delete(id):expanded.add(id); render(); return; }
-  if (act==='ask'){ openAsk = id; render(); setTimeout(()=>$('ask-'+id)?.focus(),30); return; }
-  if (act==='cancel'){ openAsk = null; render(); return; }
-  if (act==='new'){ openEditor(null); return; }
-  if (act==='edit'){ openEditor(posts.find(p=>p.id===id)); return; }
-  if (act==='close'){ closeEditor(); return; }
-  if (act==='filter'){ clientFilter = id; view='posts'; render(); return; }
-  t.disabled = true;
-  try{
-    if (act==='approve') await rpc('sm_approve',{p_id:id},'Approved 👍 We\'ll book it in.');
-    if (act==='pull'){ if (confirmTwice(t,'↩ Pull back','Tap again to pull back')) await rpc('sm_unapprove',{p_id:id},'Pulled back. It won\'t go out until you approve it again.'); return; }
-    if (act==='send'){ if (await rpc('sm_request_changes',{p_id:id,p_note:$('ask-'+id).value},'Thanks, we\'ll make those changes.')){ openAsk=null; render(); } }
-    if (act==='save') await saveEditor(false);
-    if (act==='savesend') await saveEditor(true);
-    if (act==='delpost'){ if (confirmTwice(t,'Delete','Tap again to delete')){ const r = await sb.from('sm_posts').delete().eq('id', draft.id); if (r.error) toast(r.error.message); else { toast('Deleted'); closeEditor(); await load(); } } return; }
-    if (act==='addclient'){
-      const name = $('newClient').value.trim(); if (!name) return;
-      const slug = name.toLowerCase().replace(/&/g,'and').replace(/[^a-z0-9]+/g,'-').replace(/^-|-$/g,'');
-      const r = await sb.from('sm_clients').insert({ name, slug }); if (r.error) toast(r.error.message); else { toast('Client added'); await load(); }
+  function hostLabel(u){ try{ const h=new URL(u).hostname; return /dropbox/.test(h)?"Dropbox":/google/.test(h)?"Google Drive":h.replace(/^www\./,""); }catch(e){ return "Link"; } }
+  function linkLabel(u,i){ const id=driveId(u); if(/^upv?-/.test(id||"")) return (id.startsWith("upv-")?"Video ":"Photo ")+(i+1)+" · uploaded"; const f=id&&state.drive.files.find(x=>x.id===id); return f?f.name:`Photo ${i+1} · ${hostLabel(u)}`; }
+  function driveId(u){ const up=window.__sm&&String(u).match(/\/sm-uploads\/[0-9a-f-]+\/([0-9a-f]{32})\.(\w+)/); if(up) return (/^(mp4|mov|m4v|webm)$/i.test(up[2])?"upv-":"up-")+up[1]; const m=String(u).match(/drive\.google\.com\/(?:file\/d\/|open\?id=|uc\?(?:export=\w+&)?id=)([A-Za-z0-9_-]{10,})/); return m?m[1]:""; }
+  function photoHTML(p){
+    if(p.reel||reelBusy(p)) return "";
+    const links=p.photoLinks||[]; const editable=state.canWrite && (p.status==="draft"||p.status==="needs_changes"||p.status==="approved");
+    const chips=links.map((u,i)=>`<span class="link-chip">${driveId(u)?`<span class="cthumb" data-thumb="${esc(driveId(u))}">${thumbInner(driveId(u))}</span>`:"📷"} <a href="${esc(u)}" target="_blank" rel="noopener">${esc(linkLabel(u,i))}</a>${editable?`<button type="button" data-act="rmlink" data-id="${p._id}" data-i="${i}" aria-label="Remove photo ${i+1}">×</button>`:""}</span>`).join("");
+    const canPick = editable && links.length<10 && state.driveOk;
+    const auto = canPick && !links.length && state.sample ? `<button class="btn small" type="button" data-act="autopick" data-id="${p._id}" ${state.autoPicking?"disabled":""}>${state.autoPicking===p._id?"Choosing…":"✨ Choose one for me"}</button>` : "";
+    const upBtn = window.__sm && editable && links.length<10 ? `<label class="btn small primary file-btn">📤 Upload photo or video<input type="file" accept="image/*,video/*" multiple data-upload="${p._id}"></label>` : "";
+    const btn = upBtn + auto + (canPick ? `<button class="btn small" type="button" data-act="pick" data-id="${p._id}" aria-expanded="${state.picking===p._id}">📁 ${links.length?"Add another photo":"Choose from Social Media folder"}</button>` : "");
+    const tried = !links.length && p.autoPick && p.autoPick.result==="none" ? `<span class="note" style="width:100%">Claude looked but found no photo that fits${p.autoPick.why?`: ${esc(p.autoPick.why)}`:""}. Add one to Drive, then tap ✨ again.</span>` : "";
+    if(!chips && !btn) return "";
+    const toReel = false && editable && links.length && p.status!=="approved" && !p.hasVideo ? `<button class="btn small" type="button" data-act="reelify" data-id="${p._id}" aria-expanded="${state.reelifying===p._id}">🎬 Make it a reel</button>` : "";
+    const reelBox = state.reelifying===p._id ? `<div class="editor"><label class="field">Anything the reel should include? (optional)<textarea id="rf-${p._id}" style="min-height:70px" placeholder="e.g. Use all three beanie colours, and end on the 25% off"></textarea></label>
+      <p class="note" style="margin:0">Claude builds a 12–20 second reel around this post's photo, adding related photos from Drive. The caption stays the same. Usually ready in 5–10 minutes.</p>
+      <div class="actions"><button class="btn primary small" data-act="reelifysend" data-id="${p._id}">🎬 Make the reel</button><button class="btn small ghost" data-act="reelifycancel">Cancel</button></div></div>` : "";
+    return `<div class="links">${chips}${btn}${toReel}${tried}</div>${reelBox}${state.picking===p._id?pickerHTML(p):""}`;
+  }
+  /* ---------- Claude chooses a photo from the named files in Drive ---------- */
+  async function autoPick(p, quiet, avoid){
+    if(!state.sample||state.autoPicking) return false;
+    if(!state.drive.loaded){ await loadDrive(false); }
+    const used=usedIds(p._id); (avoid||[]).forEach(x=>used.add(x));
+    const cands=state.drive.files.filter(f=>f.kind!=="video"&&!needsName(f)&&!used.has(f.id)).slice(0,400);
+    if(!cands.length){ if(!quiet) toast("No named photos in Drive to choose from."); return false; }
+    state.autoPicking=p._id; render();
+    try{
+      const list=cands.map((f,i)=>`${i+1}. ${f.folder} › ${f.name}`).join("\n");
+      const prompt=`Choose the single best photo for this social media post from the list of photo files in their Google Drive (folder › file name). You can't see the photos, only the names, so match on what the names say.
+Post title: ${p.title||""}
+Suggested photo: ${p.photoNote||"(none)"}
+Caption:
+${(p.text||"").slice(0,1200)}
+
+Photos:
+${list}
+
+${p._wanted?`What the owner wants instead: ${p._wanted}\n`:""}Rules: pick one that genuinely fits the post's subject (the right product, season or dog). Prefer one matching the suggested photo. Never pick something unrelated just to fill the gap.
+Reply with JSON only: {"n": <number from the list, or 0 if nothing fits>, "why": "<under 15 words>"}`;
+      const r=await state.sample(prompt,{cache:false});
+      const m=String(r.text||"").match(/\{[\s\S]*\}/); const ans=m?JSON.parse(m[0]):{n:0};
+      const f=cands[(Number(ans.n)||0)-1];
+      if(!f){ await write(()=>docRef("posts",p._id).update({autoPick:{at:new Date().toISOString(),result:"none",why:String(ans.why||"").slice(0,140)}}),null); if(!quiet) toast("Claude couldn't find a photo that fits this post."); return false; }
+      const ai=/(^|›\s*)AI Models/i.test(f.folder)||/^AI\b/i.test(f.name);
+      await write(()=>docRef("posts",p._id).update({photoLinks:[f.url],driveFileIds:[f.id],...(ai?{aiGenerated:true}:{}),autoPick:{at:new Date().toISOString(),result:"picked",file:f.id,why:String(ans.why||"").slice(0,140)}}),null);
+      if(!quiet) toast(`Picked: ${f.name}`,async()=>{ await write(()=>docRef("posts",p._id).update({photoLinks:[],driveFileIds:[]}),"Photo removed"); });
+      return f;
+    }catch(e){ if(!quiet) toast(e&&e.code==="rate_limited"?"Claude is busy. Try again in a minute.":"Couldn't choose a photo this time."); return false; }
+    finally{ state.autoPicking=null; render(); }
+  }
+  /* "Ask for changes": Claude works out what to change (caption, photo or both) and does it now. */
+  async function applyChange(p,note){
+    if(state.applying) return; state.applying=p._id; render();
+    try{
+      const photoNames=postFileIds(p).map(x=>{ const f=state.drive.files.find(y=>y.id===x); return f?f.name:"(a photo)"; });
+      const prompt=`${HOUSE_RULES}
+
+The owner asked for a change to this post.
+Their note: ${note}
+Current photo(s): ${photoNames.join("; ")||"none"}
+Current caption:
+<<<
+${p.text||""}
+>>>
+
+Decide what the note asks for. Reply with JSON only:
+{"caption": "<the full new caption if the words should change, otherwise empty>", "photo": "keep" or "change", "photoWanted": "<if changing the photo, what the new one should show, in a few words>", "summary": "<under 12 words: what you changed>"}`;
+      const r=await state.sample(prompt,{cache:false});
+      const m=String(r.text||"").match(/\{[\s\S]*\}/); const ans=m?JSON.parse(m[0]):{};
+      const upd={}; let done=[];
+      if(ans.caption&&String(ans.caption).trim()&&String(ans.caption).trim()!==(p.text||"").trim()){ upd.text=String(ans.caption).trim(); done.push("caption"); }
+      let photoFail=false;
+      if(ans.photo==="change"&&!p.hasVideo){
+        state.applying=null;
+        const f=await autoPick({...p,_wanted:ans.photoWanted||note,photoNote:ans.photoWanted||p.photoNote},true,postFileIds(p));
+        state.applying=p._id;
+        if(f) done.push("photo"); else photoFail=true;
+      }
+      if(photoFail&&!done.length){ toast("Claude couldn't find a better photo in Drive. Add one, or pick one with 📁."); return; }
+      await write(()=>docRef("posts",p._id).update({...upd,status:"draft",changeNote:photoFail?note:"",lastChange:{note,at:new Date().toISOString(),summary:String(ans.summary||"").slice(0,120)}}),null);
+      toast(done.length?`Done: ${ans.summary||"changes made"}. Check it, then approve.`:"Claude didn't think anything needed changing. Try wording it differently.");
+    }catch(e){ toast(e&&e.code==="rate_limited"?"Claude is busy. Try again in a minute.":"Couldn't make the change this time. Your note is saved: tap Try again."); }
+    finally{ state.applying=null; render(); }
+  }
+  /* On opening the hub, fill in photos for drafts in the next 3 weeks that have none (once per post). */
+  /* Scheduled posts whose go-out time has passed are shown as Posted (Metricool has published them). */
+  let markingGoneOut=false;
+  async function markGoneOut(){
+    if(markingGoneOut||!state.canWrite||!state.db) return; markingGoneOut=true;
+    try{
+      const now=Date.now();
+      const due=state.posts.filter(p=>p.status==="scheduled"&&p.date&&new Date(`${p.date}T${p.time||"10:00"}:00`).getTime()+10*60e3<now);
+      for(const p of due){ try{ await docRef("posts",p._id).update({status:"posted",postedAt:new Date(`${p.date}T${p.time||"10:00"}:00`).toISOString(),postedBy:"auto"}); }catch(e){} }
+    } finally{ markingGoneOut=false; }
+  }
+  setInterval(()=>markGoneOut(),5*60e3);
+  async function autoFillPhotos(){
+    if(state.autoFilled||!state.sample||!state.canWrite||!state.drive.loaded) return;
+    if(!state.loaded){ setTimeout(autoFillPhotos,1500); return; }
+    state.autoFilled=true;
+    const cut=new Date(); cut.setDate(cut.getDate()+21); const lim=dayKey(cut);
+    const todo=state.posts.filter(p=>(p.status==="draft"||p.status==="needs_changes")&&!p.reel&&!p.hasVideo&&isUpcoming(p)&&p.date&&p.date<=lim&&needsPhoto(p)&&!p.autoPick);
+    let n=0; for(const p of todo){ if(await autoPick(p,true)) n++; }
+    if(n) toast(`Claude chose photos for ${n} post${n===1?"":"s"}. Check they fit before approving.`);
+  }
+  /* ---------- Reels ---------- */
+  const REEL_TASK="trig_01DF4Jd3A4qZSWT4xWyJ91iQ", REMOTE="Claude Code Remote";
+  const REEL_CHIPS=[["Faster","Make it faster, with quicker cuts."],["Slower","Slow it down a little so people can read the words."],["Different music","Use a different music track."],["New opening line","Give it a different, punchier opening line."],["Swap a photo","Swap the photo of … for …"],["Shorter","Make it shorter, with fewer photos."]];
+  function reelBusy(p){ const r=p.reelRequest||{}; return r.status==="pending"||r.status==="working"; }
+  function videoUrl(p){ return (p.photoLinks||[])[0]||""; }
+  async function fireReel(id){
+    if(!state.mcp) return false;
+    try{ await state.mcp.callTool(REMOTE,"fire_trigger",{trigger_id:REEL_TASK,text:`The Social Hub just asked for a video for post "${id}". Handle that job first.`},{cache:false}); return true; }
+    catch(e){ return false; }
+  }
+  /* Notes about the video itself (music, timing, words on screen) go to the reel maker, not the caption/photo fixer. */
+  const VIDEO_ASK=/music|sound|audio|song|track|video|reel|clip|frame|faster|slower|speed|end card|ending|fade|crop|zoom|on screen|text on|overlay|longer|shorter|loud|quiet/i;
+  async function requestReel(p,note){
+    const id=p._id; const rr={status:"pending",kind:"change",note,ask:note,at:new Date().toISOString()};
+    state.reelChanging=null;
+    await write(()=>docRef("posts",id).update({reelRequest:rr,status:"draft"}));
+    const ok=await fireReel(id);
+    toast(ok?"Claude is remaking the video now. It usually takes 5–10 minutes.":"Saved. Claude will start remaking it at the next check (8:47am, 12:47pm or 6:47pm).");
+  }
+  function reelHTML(p){
+    if(!p.hasVideo) return "";
+    const url=videoUrl(p); const rr=p.reelRequest||{}; const mine=!!p.reel||!!p.reelRequest;
+    const editable=state.canWrite&&(p.status==="draft"||p.status==="needs_changes");
+    let h=`<div class="reel-box"><div class="actions">${url&&(!mine||p.reelFileId)?`<a class="btn small primary" href="${esc(url)}" target="_blank" rel="noopener">▶ Watch the video</a>`:""}
+      ${mine&&editable&&!reelBusy(p)?`<button class="btn small" data-act="reelchange" data-id="${p._id}" aria-expanded="${state.reelChanging===p._id}">🎬 Change the video</button>`:""}
+      ${mine?`<span class="when-tag">Made by Claude${p.reel&&p.reel.music&&p.reel.music.name?` · 🎵 ${esc(p.reel.music.name.replace(/\.[a-z0-9]{2,4}$/i,""))}`:" · no music yet"}</span>`:`<span class="when-tag">🎬 Video</span>`}</div>`;
+    if(mine&&reelBusy(p)){
+      const age=(Date.now()-Date.parse(rr.at||rr.startedAt||0))/60000;
+      h+=`<div class="reel-status"><span class="busy">🎬 Claude is ${p.reelFileId?(rr.status==="working"?"remaking":"about to remake")+" the video":(rr.status==="working"?"making":"about to make")+" the reel"}${(rr.ask||rr.note)?`: “${esc((rr.ask||rr.note).slice(0,120))}”`:""}. Usually 5–10 minutes. You can close the hub; it updates here.</span>
+        ${rr.status==="pending"&&age>4&&state.canWrite?`<button class="btn small ghost" data-act="reelkick" data-id="${p._id}">Nudge it</button>`:""}</div>`;
+    } else if(mine&&rr.status==="failed"){
+      h+=`<div class="err">Couldn't remake the video: ${esc(rr.resultNote||"something went wrong")}. ${state.canWrite?`<button class="btn small" data-act="reelretry" data-id="${p._id}">Try again</button>`:""}</div>`;
+    } else if(mine&&rr.status==="done"&&rr.resultNote&&Date.now()-Date.parse(rr.doneAt||0)<3*864e5){
+      h+=`<div class="note">🎬 Latest version: ${esc(rr.resultNote)}</div>`;
     }
-    if (act==='addlogin'){
-      const email = $('addemail-'+id).value.trim().toLowerCase(); if (!/^\S+@\S+\.\S+$/.test(email)){ toast('That email doesn\'t look right'); return; }
-      const r = await sb.from('sm_client_users').insert({ client_id:id, email }); if (r.error) toast(r.error.message.includes('duplicate')?'Already added':r.error.message); else { toast('Login added. They can sign in now.'); await load(); }
+    if(state.reelChanging===p._id){
+      h+=`<div class="editor"><label class="field">What should change in the video?<textarea id="rc-${p._id}" style="min-height:80px" placeholder="e.g. Faster, and swap the racoon socks for the Pac-Man ones"></textarea></label>
+        <div class="tweaks">${REEL_CHIPS.map(([l,t],i)=>`<button class="btn small" type="button" data-act="reelchip" data-id="${p._id}" data-i="${i}">${esc(l)}</button>`).join("")}</div>
+        <div class="actions"><button class="btn primary small" data-act="reelsend" data-id="${p._id}">🎬 Remake the video</button><button class="btn small ghost" data-act="reelcancel">Cancel</button></div></div>`;
     }
-    if (act==='rmlogin'){ if (confirmTwice(t,'×','Sure?')){ const r = await sb.from('sm_client_users').delete().eq('id', id); if (r.error) toast(r.error.message); else await load(); } return; }
-  } finally { if (t.isConnected) t.disabled = false; }
-});
-document.addEventListener('change', async e => {
-  if (e.target.id==='clientSel'){ clientFilter = e.target.value; render(); return; }
-  const id = e.target.dataset.consent; if (!id) return;
-  await rpc('sm_set_consent',{p_id:id,p_ok:e.target.checked});
-});
-$('loginForm').addEventListener('submit', async e => {
-  e.preventDefault();
-  const email = $('email').value.trim(); if (!email) return;
-  $('sendBtn').disabled = true;
-  const { error } = await sb.auth.signInWithOtp({ email, options:{ emailRedirectTo: location.origin + location.pathname } });
-  $('sendBtn').disabled = false;
-  if (error){ toast(error.message); return; }
-  show('sent');
-});
-$('signOut').onclick = () => sb.auth.signOut();
-start();
+    return h+`</div>`;
+  }
+  function usedIds(exceptId){ const s=new Set(); state.posts.forEach(q=>{ if(q._id===exceptId) return; (q.photoLinks||[]).forEach(u=>{ const d=driveId(u); if(d) s.add(d); }); if(q.reelFileId) s.add(q.reelFileId); (q.reelHistory||[]).forEach(x=>s.add(x)); }); return s; }
+  function pickerHTML(p){
+    const d=state.drive;
+    if(d.loading) return `<div class="panel"><span class="busy">Looking in the Social Media folder…</span></div>`;
+    if(d.error) return `<div class="err">${esc(d.error)} <button class="btn small" data-act="pickreload" data-id="${p._id}">Try again</button></div>`;
+    const q=(state.pickQuery||"").toLowerCase(); const used=usedIds(p._id); const mine=new Set((p.photoLinks||[]).map(driveId));
+    const files=d.files.filter(f=>!q||f.name.toLowerCase().includes(q)||f.folder.toLowerCase().includes(q));
+    const camera=isCamera;
+    const rows=files.map(f=>{ const isUsed=used.has(f.id), isMine=mine.has(f.id);
+      const meta=`${esc(f.folder)} · ${esc(f.created?new Date(f.created).toLocaleDateString("en-GB",{day:"numeric",month:"short"}):"")}${isMine?" · added":isUsed?" · used before":""}`;
+      const th=`<span class="pthumb ${state.thumbs[f.id]&&state.thumbs[f.id].status==="ok"?"has":""}" data-thumb="${esc(f.id)}">${thumbInner(f.id)}</span>`;
+      if(state.renaming===f.id){
+        return `<div class="pick-row lib-edit">${th}<span class="pick-text" style="flex:1">${renameEditorHTML(f,camera(f.name))}</span></div>`; }
+      return `<div class="pick-row">
+        <button type="button" class="pick-main" data-act="pickfile" data-id="${p._id}" data-f="${esc(f.id)}" ${isMine?"disabled":""} aria-label="Add ${esc(f.name)} to this post">${th}<span class="pick-text"><span class="pick-name">${esc(f.name)}</span><span class="when-tag">${meta}</span></span></button>
+        ${state.canWrite&&state.mcp?`<button type="button" class="btn small" data-act="rename" data-f="${esc(f.id)}" aria-label="${camera(f.name)?"Name this photo":"Rename this photo"}">✏️<span class="rn-label"> ${camera(f.name)?"Name it":"Rename"}</span></button>`:""}</div>`; }).join("");
+    return `<div class="panel picker">
+      <div class="actions"><input type="search" id="pickq" value="${esc(state.pickQuery||"")}" placeholder="Search photos, e.g. hoodie or Bella" aria-label="Search photos" style="flex:1;min-width:0;border:1px solid var(--line);border-radius:999px;padding:7px 14px;background:var(--surface)">
+        <button class="btn small ghost" data-act="pickreload" data-id="${p._id}">🔄 Refresh</button><button class="btn small ghost" data-act="pickclose">Close</button></div>
+      <div class="paste-row">${window.__sm?`<label class="btn small primary file-btn">📤 Upload from this device<input type="file" accept="image/*,video/*" multiple data-upload="${p._id}"></label>`:""}<a class="btn small" href="https://drive.google.com/drive/folders/${PHOTO_ROOT}" target="_blank" rel="noopener">Open in Drive ↗</a>
+        <input type="url" id="lnk-${p._id}" placeholder="…or paste a photo's Drive link here" aria-label="Paste a Drive photo link">
+        <button class="btn small" data-act="addlink" data-id="${p._id}">Add</button></div>
+      <p class="note" style="margin:0">In Drive, tap ⋮ on a photo, choose <strong>Copy link</strong>, then paste it here.</p>
+      <div class="pick-list">${rows||`<div class="note">No photos match. New photos dropped into the Social Media folder appear here after Refresh.</div>`}</div>
+      <p class="note" style="margin:0">Newest first. Tap a photo to add it, or ✏️ to give it a proper name in Drive. A short description like “Bella cockapoo teddy cut” helps Claude write about it.</p></div>`;
+  }
+  async function loadDrive(force){
+    if(!state.mcp){
+      if(force){
+        const at=state.driveListAt?new Date(state.driveListAt):null;
+        const when=at?at.toLocaleString("en-GB",{weekday:"short",hour:"numeric",minute:"2-digit"}):"not yet";
+        try{ if(state.db) await state.db.doc("meta/driverefresh").set({requestedAt:new Date().toISOString()}); }catch(_){}
+        toast(`Photo list last updated ${when}. New photos are added automatically at 8:47am, 12:47pm and 6:47pm (or straight away when the hub is opened on the main account).`);
+      }
+      return;
+    }
+    if(state.drive.loading) return; if(state.drive.loaded && !force) return;
+    state.drive.loading=true; state.drive.error=""; render();
+    const opts={cache:force?{staleTime:300000,gcTime:3600000,refresh:true}:{staleTime:300000,gcTime:3600000}};
+    /* Google Drive sometimes answers "Internal error encountered": wait and try again before giving up. */
+    const call=async args=>{ let last; for(let a=0;a<3;a++){ try{ return await state.mcp.callTool(DRIVE,"search_files",args,a?{cache:false}:opts); }catch(e){ last=e; if(e&&(e.code==="not_granted"||e.code==="blocked_by_policy")) throw e; await new Promise(r=>setTimeout(r,800*(a+1))); } } throw last; };
+    const search=async query=>{ let out=[], tok; for(let i=0;i<5;i++){ const r=await call({query,pageSize:100,excludeContentSnippets:true,...(tok?{pageToken:tok}:{})});
+        const pl=r.payload||{}; out=out.concat(pl.files||[]); tok=pl.nextPageToken; if(!tok||!(pl.files||[]).length) break; } return out; };
+    try{
+      const names={[PHOTO_ROOT]:"Social Media"}; let frontier=[PHOTO_ROOT];
+      const chunk=(a,n)=>{ const o=[]; for(let i=0;i<a.length;i+=n) o.push(a.slice(i,i+n)); return o; };
+      /* Drive rejects queries with too many folders ("Internal error"), so ask about a few folders at a time and split further if needed. */
+      const byParents=async(ids,tail)=>{ try{ return await search(`(${ids.map(id=>`parentId = '${id}'`).join(" or ")}) and ${tail}`); }
+        catch(e){ if(ids.length<2) throw e; const h=Math.ceil(ids.length/2); return (await byParents(ids.slice(0,h),tail)).concat(await byParents(ids.slice(h),tail)); } };
+      for(let depth=0; depth<5 && frontier.length; depth++){
+        const next=[];
+        for(const grp of chunk(frontier,8)){
+          const fs=await byParents(grp,`mimeType = 'application/vnd.google-apps.folder' and trashed = false`);
+          fs.forEach(f=>{ if(names[f.id]) return; names[f.id]=f.parentId===PHOTO_ROOT?f.title:`${names[f.parentId]||"Social Media"} › ${f.title}`; next.push(f.id); });
+        }
+        frontier=next;
+      }
+      let files=[];
+      for(const grp of chunk(Object.keys(names),6)){
+        files=files.concat(await byParents(grp,`(mimeType = 'image/jpeg' or mimeType = 'image/png' or mimeType = 'image/webp' or mimeType contains 'video/') and trashed = false`));
+      }
+      const seen=new Set();
+      state.drive.files=files.filter(f=>!seen.has(f.id)&&seen.add(f.id)&&!/template/i.test(f.title||"")).map(f=>({id:f.id,name:f.title||"Photo",folder:names[f.parentId]||"Social Media",created:f.createdTime||f.modifiedTime||"",kind:/^video\//.test(f.mimeType||"")?"video":"photo",size:Number(f.fileSize||0),url:f.viewUrl||`https://drive.google.com/file/d/${f.id}/view?usp=drivesdk`}))
+        .sort((a,b)=>String(b.created).localeCompare(String(a.created)));
+      try{ const mf=await search(`parentId = '${MUSIC_FOLDER}' and mimeType contains 'audio/' and trashed = false`);
+        state.music={loaded:true,files:mf.map(f=>({id:f.id,name:f.title||""}))}; }catch(e){ state.music={loaded:false,files:[]}; }
+      state.drive.loaded=true;
+      /* Share the photo list (and small previews) through the hub's database, so people whose account can't reach Drive can still pick photos. */
+      if(state.canWrite&&state.db){ const lite=state.drive.files.slice(0,400).map(f=>({id:f.id,name:f.name,folder:f.folder,created:f.created,kind:f.kind,size:f.size}));
+        state.db.doc("meta/drivefiles").set({files:lite,music:(state.music&&state.music.files)||[],at:new Date().toISOString()}).catch(()=>{});
+        setTimeout(()=>state.drive.files.filter(f=>f.kind==="photo").slice(0,60).forEach(f=>queueThumb(f.id)),4000); }
+      setTimeout(autoFillPhotos,800);
+      state.drive.files.forEach(f=>{ if(f.kind==="video"&&!(state.thumbs[f.id]&&state.thumbs[f.id].status==="video")){ state.thumbs[f.id]={status:"video"}; } });
+    }catch(e){ const m=mcpMessage(e).replace(/Metricool/g,"Google Drive"); state.drive.error=/internal error/i.test(m)?"Google Drive had a hiccup and didn't answer.":m; }
+    state.drive.loading=false; render();
+  }
+
+  /* ---------- checks, consent, preview, tweaks ---------- */
+  function checksFor(text, networks){
+    const t=text||""; const w=[]; const tags=(t.match(/#[\p{L}\p{N}_]+/gu)||[]).length; const ig=(networks||[]).includes("instagram");
+    if(t.trim()){
+      if(!/witton\s+street/i.test(t)) w.push("Add the address: 83 Witton Street, Northwich");
+      if(!/thedoodleknot\.co\.uk/i.test(t)) w.push("Add the website: thedoodleknot.co.uk");
+    }
+    if(ig&&tags>5) w.push(`Instagram is limiting posts to 5 hashtags (this has ${tags})`);
+    if(ig&&t.length>2200) w.push(`Too long for Instagram: ${t.length.toLocaleString()} of 2,200 characters`);
+    if(/ruffwear/i.test(t)) w.push("Mentions Ruffwear, which the house rules leave out");
+    if(/everything must go|closing down|last chance|clearance|we('| a)re closing/i.test(t)) w.push("Sounds like a closing-down sale, which Heather wants to avoid");
+    if(/£\s?\d/.test(t)) w.push("Mentions a price; posts usually leave prices out");
+    return w;
+  }
+  function countsText(t){ const tags=(String(t||"").match(/#[\p{L}\p{N}_]+/gu)||[]).length; return `${String(t||"").length.toLocaleString()} characters · ${tags} hashtag${tags===1?"":"s"}`; }
+  function postFileIds(p){ const s=new Set(); (p.photoLinks||[]).forEach(u=>{ const d=driveId(u); if(d) s.add(d); }); return [...s]; }
+  function needsConsent(p){
+    if(p.clientDog||p.postType==="grooming") return true;
+    return postFileIds(p).some(id=>{ const f=state.drive.files.find(x=>x.id===id); return f&&/groom/i.test(f.folder); });
+  }
+  function findB64(r){
+    const blocks=(r&&r.content)||[];
+    const img=blocks.find(b=>b&&b.type==="image"&&b.data); if(img) return {data:img.data,mime:img.mimeType};
+    const res=blocks.find(b=>b&&b.type==="resource"&&b.resource&&b.resource.blob); if(res) return {data:res.resource.blob,mime:res.resource.mimeType};
+    const seen=new Set(); let best="", mime="";
+    const take=v=>{ let x=v.trim(); const m=x.match(/^data:([^;]+);base64,/); if(m){ mime=mime||m[1]; x=x.slice(m[0].length); }
+      if(x.length>best.length&&/^[A-Za-z0-9+/=_\-\s]+$/.test(x.slice(0,400))) best=x; };
+    const walk=v=>{ if(v==null||seen.has(v)) return;
+      if(typeof v==="string"){ const t=v.trim(); if(t[0]==="{"||t[0]==="["){ try{ return walk(JSON.parse(t)); }catch(e){} } take(t); return; }
+      if(typeof v==="object"){ seen.add(v); if(typeof v.mimeType==="string"&&/^image\//.test(v.mimeType)) mime=mime||v.mimeType; Object.values(v).forEach(walk); } };
+    walk(r&&r.payload); if(best.length<500) blocks.forEach(b=>b&&typeof b.text==="string"&&walk(b.text));
+    return best.length>500?{data:best.replace(/\s+/g,"").replace(/-/g,"+").replace(/_/g,"/"),mime}:null;
+  }
+  function isVideoId(id){ if(String(id).startsWith("upv-")) return true; return state.drive.files.some(f=>f.id===id&&f.kind==="video")||state.posts.some(p=>p.hasVideo&&(p.driveFileIds||[]).includes(id)); }
+  function thumbInner(id,big){ const t=state.thumbs[id];
+    if(t&&t.status==="video") return big?`<span class="vid-big">🎬<small>Video</small></span>`:`<span class="vid">🎬</span>`;
+    if(t&&t.status==="ok") return `<img src="${t.url}" alt="">`;
+    if(t&&t.status==="loading") return `<span class="tspin" aria-label="Loading photo"></span>`;
+    if(t&&t.status==="error") return big?"Photo preview not available":"📷";
+    return big?"Loading photo…":"📷"; }
+  function paintThumb(id){ document.querySelectorAll(`[data-thumb="${CSS.escape(id)}"]`).forEach(el=>{ el.innerHTML=thumbInner(id,el.dataset.big==="1"); el.classList.toggle("has",!!(state.thumbs[id]&&state.thumbs[id].status==="ok")); }); }
+  const thumbQ=[]; let thumbActive=0;
+  function queueThumb(id){ if(!id||state.thumbs[id]||thumbQ.includes(id)) return; if(isVideoId(id)){ state.thumbs[id]={status:"video"}; paintThumb(id); return; } thumbQ.push(id); pumpThumbs(); }
+  function pumpThumbs(){ while(thumbActive<4&&thumbQ.length){ const id=thumbQ.shift(); thumbActive++; loadThumb(id).finally(()=>{ thumbActive--; pumpThumbs(); }); } }
+  let thumbIO=null;
+  function observeThumbs(){
+    const els=[...document.querySelectorAll("[data-thumb]")].filter(el=>!state.thumbs[el.dataset.thumb]);
+    if(!els.length) return;
+    if(!("IntersectionObserver" in window)){ els.forEach(el=>queueThumb(el.dataset.thumb)); return; }
+    if(!thumbIO) thumbIO=new IntersectionObserver(es=>es.forEach(e=>{ if(e.isIntersecting){ thumbIO.unobserve(e.target); queueThumb(e.target.dataset.thumb); } }),{rootMargin:"200px"});
+    els.forEach(el=>thumbIO.observe(el));
+  }
+  async function loadThumb(id){
+    if(!id||state.thumbs[id]) return;
+    if(isVideoId(id)){ state.thumbs[id]={status:"video"}; paintThumb(id); return; }
+    state.thumbs[id]={status:"loading"}; paintThumb(id);
+    try{
+      if(state.db){ try{ const d=await state.db.doc("thumbs/"+id).get(); const u=d.exists&&d.data().url; if(u){ state.thumbs[id]={status:"ok",url:u}; paintThumb(id); return; } }catch(e){} }
+      if(!state.mcp) throw new Error("no mcp");
+      const r=await state.mcp.callTool(DRIVE,"download_file_content",{fileId:id},{cache:false});
+      const b=findB64(r); if(!b) throw new Error("no data");
+      const f=state.drive.files.find(x=>x.id===id); const mime=b.mime||(f&&/\.png$/i.test(f.name)?"image/png":"image/jpeg");
+      const img=new Image(); await new Promise((ok,no)=>{ img.onload=ok; img.onerror=no; img.src=`data:${mime};base64,${b.data}`; });
+      const sc=Math.min(1,420/Math.max(img.width,img.height)); const c=document.createElement("canvas"); c.width=Math.max(1,Math.round(img.width*sc)); c.height=Math.max(1,Math.round(img.height*sc));
+      c.getContext("2d").drawImage(img,0,0,c.width,c.height);
+      const url=c.toDataURL("image/jpeg",0.78);
+      state.thumbs[id]={status:"ok",url}; paintThumb(id);
+      if(state.canWrite&&state.db) state.db.doc("thumbs/"+id).set({url,createdAt:new Date().toISOString()}).catch(()=>{});
+    }catch(e){ state.thumbs[id]={status:"error"}; paintThumb(id); }
+  }
+  function previewHTML(p){
+    const id=postFileIds(p)[0]; const th=id&&state.thumbs[id];
+    const imgBox=id?`<div class="mock-img ${th&&th.status==="ok"?"has":""}" data-thumb="${esc(id)}" data-big="1">${thumbInner(id,true)}</div>`:`<div class="mock-img">No photo yet</div>`;
+    const t=p.text||""; const igCut=t.length>125?t.slice(0,125).replace(/\s+\S*$/,""):t; const fbCut=t.length>240?t.slice(0,240).replace(/\s+\S*$/,""):t;
+    const ig=nets(p).includes("instagram"), fb=nets(p).includes("facebook");
+    return `<div class="preview-grid">
+      ${ig?`<div class="mock"><div class="mock-label">Instagram</div><div class="mock-head"><span class="mock-av">DK</span><span>thedoodleknot<small>83 Witton Street, Northwich</small></span></div>${imgBox}
+        <div class="mock-icons">♡ 💬 ➤</div><div class="mock-cap"><b>thedoodleknot</b> ${esc(igCut)}${t.length>125?`<span class="more">… more</span>`:""}</div></div>`:""}
+      ${fb?`<div class="mock"><div class="mock-label">Facebook</div><div class="mock-head"><span class="mock-av">DK</span><span>The Doodle Knot<small>Just now · 🌍</small></span></div>
+        <div class="mock-cap">${esc(fbCut)}${t.length>240?`<span class="more">… See more</span>`:""}</div>${imgBox}</div>`:""}
+    </div><p class="note" style="margin:0">On Instagram only the first line or two shows before “more”, so make it count.</p>`;
+  }
+  const TWEAKS={shorter:["Shorter","Rewrite it about half the length. Keep the best line, the address and the website."],
+    funnier:["Funnier","Make it funnier and more playful, with an extra dog pun. Keep roughly the same length, the address and the website."],
+    question:["Add a question","Add a simple, easy-to-answer question for followers near the end (a thumbs-up, this-or-that, or tag a friend). Keep everything else."],
+    warmer:["Less salesy","Make it feel less salesy and more warm and community-focused. Keep the address and the website."]};
+  async function tweak(p,kind){
+    if(!state.sample||!p) return; const [,instr]=TWEAKS[kind];
+    state.tweak={id:p._id,kind,text:"",loading:true}; render();
+    try{
+      const prompt=`${HOUSE_RULES}\n\nHere is the current caption:\n<<<\n${p.text||""}\n>>>\n\nChange to make: ${instr}\nReply with the full new caption only.`;
+      const r=await state.sample(prompt,{onText:({text})=>{ if(state.tweak&&state.tweak.id===p._id){ state.tweak.text=text; const el=$("#tw-"+p._id); if(el) el.value=text; } },cache:false});
+      state.tweak={id:p._id,kind,text:(r.text||"").trim(),loading:false};
+    }catch(e){ state.tweak=null; toast(e&&e.code==="rate_limited"?"Claude is busy. Try again in a minute.":"Couldn't rewrite it this time. Try again."); }
+    render();
+  }
+  function tweakHTML(p){
+    const editable=state.canWrite&&state.sample&&(p.status==="draft"||p.status==="needs_changes");
+    if(!editable) return "";
+    const tw=state.tweak&&state.tweak.id===p._id?state.tweak:null;
+    let h=`<div class="tweaks"><span class="when-tag">Tweak with Claude:</span>${Object.entries(TWEAKS).map(([k,[l]])=>`<button class="btn small" data-act="tweak" data-id="${p._id}" data-kind="${k}" ${state.tweak&&state.tweak.loading?"disabled":""}>${esc(l)}</button>`).join("")}</div>`;
+    if(tw) h+=`<div class="tweak-box"><span class="when-tag">${tw.loading?"Rewriting…":"New version: edit it if you like, then use it"}</span>
+      <textarea id="tw-${p._id}" aria-label="Rewritten caption">${esc(tw.text)}</textarea>
+      <div class="actions"><button class="btn primary small" data-act="tweakuse" data-id="${p._id}" ${tw.loading?"disabled":""}>Use this version</button><button class="btn small ghost" data-act="tweakdiscard">Keep the original</button></div></div>`;
+    return h;
+  }
+
+  function postHTML(p){
+    const st=STATUS[p.status]?p:{...p,status:"draft"};
+    const netChips=(p.status==="scheduled"&&p.scheduledNetworks?p.scheduledNetworks:nets(p)).map(n=>`<span class="net">${n==="instagram"?"IG":"FB"}</span>`).join("");
+    if(state.editing===p._id) return editorHTML(p);
+    const open=state.open.has(p._id);
+    const long=(p.text||"").length>260;
+    let actions="";
+    if(state.canWrite){
+      if(st.status==="draft"||st.status==="needs_changes"){
+        actions=`<button class="btn ok small" data-act="approve" data-id="${p._id}">✓ Approve</button>
+          <button class="btn small" data-act="change" data-id="${p._id}">Ask for changes</button>
+          <button class="btn small ghost" data-act="edit" data-id="${p._id}">Edit</button>
+          <button class="btn small ghost danger" data-act="del" data-id="${p._id}">Delete</button>`;
+      } else if(state.busy.has(p._id)){
+        actions=`<span class="busy">${esc(state.busy.get(p._id))}</span>`;
+      } else if(st.status==="approved"){
+        actions = state.mcp
+          ? `<button class="btn primary small" data-act="schedule" data-id="${p._id}">Try booking again</button>
+             <button class="btn small ghost" data-act="unapprove" data-id="${p._id}">Back to draft</button>`
+          : `<span class="status-line">Approved. Claude books it into Metricool automatically at 8:47am, 12:47pm or 6:47pm, whichever comes next.</span>
+             <button class="btn small ghost" data-act="unapprove" data-id="${p._id}">Back to draft</button>`;
+      } else if(st.status==="scheduled"){
+        const where=(p.scheduledNetworks||nets(p)).map(n=>n==="instagram"?"Instagram":"Facebook").join(" and ");
+        actions=`<span class="status-line">Goes out on ${esc(where)} at ${fmtTime(p.time)}, ${fmtDate(p.date)}.${p.metricoolUrl?` <a href="${esc(p.metricoolUrl)}" target="_blank" rel="noopener">See it in Metricool</a>`:""}</span>
+          ${state.mcp&&p.metricoolId?`<button class="btn small ghost" data-act="unschedule" data-id="${p._id}">Stop it going out</button>`:""}`;
+      } else {
+        actions=`<span class="status-line">Posted.</span>`;
+      }
+    }
+    const isDraft=st.status==="draft"||st.status==="needs_changes";
+    const reviewing=state.review.on&&state.tab==="approve";
+    const showPrev=state.previewing.has(p._id)||reviewing;
+    const warns=isDraft?checksFor(p.text,nets(p)):[];
+    const consent=isDraft&&state.canWrite&&needsConsent(p)?`<label class="consent ${p.ownerOk?"":"missing"}"><input type="checkbox" data-consent="${p._id}" ${p.ownerOk?"checked":""}> 🐶 The dog's owner is happy for this photo to go online</label>`:"";
+    let change="";
+    if(state.changing===p._id){
+      change=`<div class="editor"><label class="field">What should change?<textarea id="chg-${p._id}" style="min-height:80px" placeholder="e.g. Less about the sale, more about Christmas"></textarea></label>
+        <div class="actions"><button class="btn primary small" data-act="sendchange" data-id="${p._id}">✨ Make the change</button><button class="btn small ghost" data-act="cancel">Cancel</button></div></div>`;
+    } else if(state.applying===p._id){
+      change=`<div class="reel-status"><span class="busy">✨ Claude is making your changes…</span></div>`;
+    } else if(st.status==="needs_changes" && p.changeNote){
+      change=`<div class="change"><b>Changes asked for</b>${esc(p.changeNote)}${state.canWrite&&state.sample?` <button class="btn small" data-act="retrychange" data-id="${p._id}" style="margin-top:6px">✨ Make these changes now</button>`:""}</div>`;
+    } else if(p.lastChange&&p.status==="draft"&&Date.now()-Date.parse(p.lastChange.at||0)<3*864e5){
+      change=`<div class="note">✅ Claude made your change${p.lastChange.summary?`: ${esc(p.lastChange.summary)}`:""}. You asked: “${esc(p.lastChange.note)}”</div>`;
+    }
+    const need = needsPhoto(p) ? `<div class="photo-need">📷 <span>Needs a photo for Instagram${p.photoNote?": "+esc(p.photoNote):"."}</span></div>` : "";
+    if(p.scheduleError && (st.status==="approved")) change += `<div class="err">Couldn't book this into Metricool: ${esc(p.scheduleError)}</div>`;
+    if(p.scheduleNote && st.status==="scheduled") change += `<div class="note">${esc(p.scheduleNote)}</div>`;
+    const drag=state.canWrite&&(isDraft||st.status==="approved")&&!reviewing;
+    return `<article class="post" id="post-${p._id}" ${drag?`draggable="true" data-drag="${p._id}"`:""}>
+      <div class="post-top"><span class="when">${esc(fmtDate(p.date))}<small>${esc(fmtTime(p.time))}</small></span>
+        <span class="pill p-${st.status}">${STATUS[st.status].label}</span><span class="nets">${netChips}</span></div>
+      ${p.title?`<div class="ptitle">${esc(p.title)}</div>`:""}
+      ${(()=>{ const can=state.canWrite&&(isDraft||st.status==="approved"); const lab=p.aiGenerated?"Uses AI-made images: Instagram will show an “AI info” label.":"No AI label."; return `<div class="note" style="display:flex;flex-wrap:wrap;gap:8px;align-items:center">🤖 ${lab}${can?` <button class="btn small ghost" type="button" data-act="aitoggle" data-id="${p._id}">${p.aiGenerated?"Turn AI label off":"Turn AI label on"}</button>`:""}</div>`; })()}
+      ${p.source==="weekly-drafts"?`<div class="note">Drafted by Claude from your Drive photos. Check the photo matches the words before approving.</div>`:""}
+      ${showPrev?previewHTML(p):`<div class="ptext ${open||!long?"open":""}">${esc(p.text)}</div>`}
+      <div class="actions">${!showPrev&&long?`<button class="more" data-act="toggle" data-id="${p._id}">${open?"Show less":"Read the whole post"}</button>`:""}
+        ${reviewing?"":`<button class="more" data-act="preview" data-id="${p._id}">${showPrev?"Show plain text":"📱 Phone preview"}</button>`}</div>
+      ${warns.length?`<div class="warns">${warns.map(w=>`<span>⚠ ${esc(w)}</span>`).join("")}</div>`:""}
+      ${tweakHTML(p)}
+      ${change}${need}${reelHTML(p)}${photoHTML(p)}${consent}
+      ${statLineHTML(p)}
+      <div class="actions">${actions}</div>
+      ${shareHTML(p)}
+    </article>`;
+  }
+
+  function editorHTML(p){
+    const nets=p.networks||["facebook","instagram"]; const isNew=!p._id||p._id==="__new";
+    return `<article class="post" id="post-${p._id||"__new"}"><div class="editor">
+      <div class="when">${isNew?"New post":"Edit post"}</div>
+      <label class="field">Title (just for you)<input id="ed-title" type="text" maxlength="80" value="${esc(p.title||"")}" placeholder="e.g. Stocking fillers"></label>
+      ${state.sample?`<div class="ai-row"><label class="field">What's this post about?<input id="ed-brief" type="text" maxlength="300" placeholder="e.g. New Cheshire Cat hoodie in grey, great Christmas present"></label>
+        <button class="btn primary small" type="button" data-act="aidraft" ${state.drafting?"disabled":""}>${state.drafting?"Writing…":"✨ Write it for me"}</button></div>`:""}
+      <label class="field">Post text<textarea id="ed-text" placeholder="Write the caption here">${esc(p.text||"")}</textarea></label>
+      <div class="counts" id="ed-counts">${esc(countsText(p.text))}</div>
+      <div id="ed-checks">${(()=>{ const w=checksFor(p.text,p.networks||["facebook","instagram"]); return w.length?`<div class="warns">${w.map(x=>`<span>⚠ ${esc(x)}</span>`).join("")}</div>`:""; })()}</div>
+      <div class="row">
+        <label class="field">Date<input id="ed-date" type="date" value="${esc(p.date||"")}"></label>
+        <label class="field">Time<input id="ed-time" type="time" value="${esc(p.time||"10:00")}"></label>
+        <div class="field">Post to<span class="checks">
+          <label><input type="checkbox" id="ed-fb" ${nets.includes("facebook")?"checked":""}> Facebook</label>
+          <label><input type="checkbox" id="ed-ig" ${nets.includes("instagram")?"checked":""}> Instagram</label></span></div>
+      </div>
+      <label class="field">Photo idea<input id="ed-photo" type="text" maxlength="160" value="${esc(p.photoNote||"")}" placeholder="e.g. Socks and scarves on the counter"></label>
+      <label class="field">Photo links (add photos from the post card with “Choose from Social Media folder”)<textarea id="ed-links" style="min-height:70px" placeholder="https://www.dropbox.com/...">${esc((p.photoLinks||[]).join("\n"))}</textarea></label>
+      <div class="row"><label class="checks" style="font-size:14px"><input type="checkbox" id="ed-auto" ${p.autoTime===false?"":"checked"}> Pick the best time that day for me</label>
+        <label class="checks" style="font-size:14px"><input type="checkbox" id="ed-client" ${p.clientDog?"checked":""}> Shows a client's dog</label></div>
+      <div class="actions"><button class="btn primary small" data-act="save" data-id="${p._id||"__new"}">${isNew?"Add post":"Save changes"}</button>
+        <button class="btn small ghost" data-act="cancel">Cancel</button></div>
+    </div></article>`;
+  }
+
+  function needsName(f){ return f.kind!=="video"&&isCamera(f.name); }
+  function isCamera(n){ const b=String(n||"").replace(/\.[A-Za-z0-9]{2,5}$/,"").trim();
+    return /^(PXL|IMG|DSC|DCIM|Screenshot|WhatsApp|Photo|image|Gemini_Generated_Image|ss_push)[_\- ]?/i.test(b) || /^[\d_\-~() ]+$/.test(b) || /^(Enhanced|Untitled|download|Copy of)\b/i.test(b) || b.length<3; }
+  /* ---------- New in Drive ---------- */
+  function freshFiles(){
+    if(!state.drive.loaded) return [];
+    const cut=Date.now()-7*864e5; const used=usedIds(""); const gone=state.dismissed||new Set();
+    return state.drive.files.filter(f=>f.created&&Date.parse(f.created)>=cut&&!used.has(f.id)&&!gone.has(f.id)&&!/Reels by Claude/i.test(f.folder||""));
+  }
+  function looksAI(f){ return /(^|›\s*)AI Models/i.test(f.folder)||/^AI\b/i.test(f.name)||/gemini|veo|\bflow\b|ai[ _-]?generated/i.test(f.name); }
+  function nextFreeDay(){
+    const taken=new Set(state.posts.map(p=>p.date).filter(Boolean));
+    for(let i=1;i<=21;i++){ const d=new Date(); d.setDate(d.getDate()+i); const k=dayKey(d); if(!taken.has(k)) return k; }
+    const d=new Date(); d.setDate(d.getDate()+1); return dayKey(d);
+  }
+  function freshHTML(){
+    const list=freshFiles(); if(!list.length||!state.canWrite) return "";
+    const show=list.slice(0,4);
+    return `<section class="panel fresh" id="fresh" aria-label="New in your Drive folder">
+      <h2>🆕 New in your Drive folder</h2>
+      <p class="note" style="margin:0">Added in the last week and not used in a post yet. Tap ✨ and Claude writes a draft for the next free day.</p>
+      ${show.map(f=>{ const vid=f.kind==="video"; const busy=state.freshBusy===f.id; const big=vid&&f.size>95e6;
+        return `<div class="fresh-row">
+          <span class="pthumb ${state.thumbs[f.id]&&state.thumbs[f.id].status==="ok"?"has":""}" data-thumb="${esc(f.id)}">${thumbInner(f.id)}</span>
+          <div class="pick-text" style="flex:1;min-width:0">
+            <span class="pick-name">${esc(f.name)}</span>
+            <span class="when-tag">${vid?"🎬 Video · ":""}${esc(f.folder)} · ${esc(new Date(f.created).toLocaleDateString("en-GB",{weekday:"short",day:"numeric",month:"short"}))} · <a href="${esc(f.url)}" target="_blank" rel="noopener">Open ↗</a></span>
+            <input type="text" id="fn-${esc(f.id)}" maxlength="300" placeholder="${vid?"What happens in it? Claude can't watch videos (optional)":"Anything to mention? (optional)"}" aria-label="Notes for Claude">
+            <label class="when-tag ai-tick"><input type="checkbox" id="fa-${esc(f.id)}" ${looksAI(f)?"checked":""}> Made or edited with AI (Instagram shows an “AI info” label)</label>
+            ${big?`<span class="when-tag" style="color:var(--warn)">This video is very large, so Drive may not hand it to Metricool. Under 95 MB is safest.</span>`:""}
+            <span class="actions"><button class="btn primary small" data-act="freshwrite" data-f="${esc(f.id)}" ${state.freshBusy?"disabled":""}>${busy?"Writing…":"✨ Write a post"}</button>
+              <button class="btn small ghost" data-act="freshskip" data-f="${esc(f.id)}" ${busy?"disabled":""} title="Hide it from this list. Claude can still use it in posts.">Ignore</button></span>
+          </div></div>`; }).join("")}
+      ${list.length>show.length?`<p class="note" style="margin:0">…and ${list.length-show.length} more. Write or skip these to see the rest.</p>`:""}
+    </section>`;
+  }
+  async function freshWrite(fid){
+    const f=state.drive.files.find(x=>x.id===fid); if(!f||!state.sample||state.freshBusy) return;
+    const note=($("#fn-"+CSS.escape(fid))?.value||"").trim(); const ai=!!$("#fa-"+CSS.escape(fid))?.checked;
+    const vid=f.kind==="video"; const date=nextFreeDay(); const base=f.name.replace(/\.[A-Za-z0-9]{2,5}$/,"").trim();
+    state.freshBusy=fid; render();
+    try{
+      let images;
+      if(!vid){ if(!(state.thumbs[fid]&&state.thumbs[fid].status==="ok")){ delete state.thumbs[fid]; await loadThumb(fid); }
+        const t=state.thumbs[fid]; if(t&&t.status==="ok") images=[b64ToBlob(t.url)]; }
+      const themes=activeThemes(date).map(t=>t.text);
+      const prompt=`${HOUSE_RULES}
+
+Write a new post to go with this ${vid?"video":"photo"} from their Social Media folder.
+File name: ${base}
+Folder: ${f.folder}${note?`\nNotes from Heather: ${note}`:""}${ai?"\nIt was made or edited with AI tools, so don't present it as untouched footage.":""}
+${vid?"It's a short video that will go out as an Instagram Reel and a Facebook video. You can't watch it, so only describe what the file name and notes say. Make the first line a scroll-stopping hook.":images?"The photo is attached. Describe only what you can see and what the file name says.":"You can't see the photo, so only describe what the file name says."}
+Post date: ${fmtDate(date)}${themes.length?`\nThemes the business is focusing on right now (weave one in if it fits naturally): ${themes.join("; ")}`:""}`;
+      const r=await state.sample(prompt,{...(images?{images}:{}),cache:false});
+      const text=String(r.text||"").trim(); if(!text) throw new Error("empty");
+      const id=`fresh-${date.replace(/-/g,"")}-${fid.slice(0,6).toLowerCase().replace(/[^a-z0-9]/g,"x")}`;
+      const title=(base.charAt(0).toUpperCase()+base.slice(1)).slice(0,60);
+      await write(()=>docRef("posts",id).set({title,text,date,time:"10:00",autoTime:true,networks:["facebook","instagram"],status:"draft",changeNote:"",
+        photoNote:f.name,photoLinks:[f.url],driveFileIds:[fid],aiGenerated:ai,hasVideo:vid,source:"new-in-drive",createdAt:new Date().toISOString()}));
+      state.freshBusy=null; state.tab="plan"; state.selDay=null; render();
+      toast(`Draft written for ${fmtDate(date)}. Check it, then approve.`);
+      setTimeout(()=>{ const el=$("#post-"+id); if(el){ el.scrollIntoView({behavior:"smooth",block:"start"}); el.classList.add("flash"); setTimeout(()=>el.classList.remove("flash"),1600); } },400);
+    }catch(e){
+      state.freshBusy=null; render();
+      toast(e&&e.code==="rate_limited"?"Claude is busy. Try again in a minute.":e&&e.code==="not_granted"?"Allow Claude to write for this page, then try again.":"Couldn't write it this time. Try again.");
+    }
+  }
+  function musicAlert(){
+    const m=state.music; if(!m||!m.loaded) return "";
+    const reels=state.posts.filter(p=>p.reel); const n=m.files.length;
+    if(!n) return reels.length?"Reels have no music yet: add some tracks to the Music for reels folder":"";
+    if(n<4) return `Only ${n} music track${n===1?"":"s"} for reels: add a few more to the Music for reels folder`;
+    const xmas=/christmas|xmas|jingle|santa|sleigh|festive|noel|carol|snow/i;
+    const md=todayKey.slice(5); const festive=md>="11-15"&&md<="12-26";
+    const usable=m.files.filter(f=>festive||!xmas.test(f.name)).length;
+    if(usable<3) return "Most of your reel music is Christmassy: add some everyday tracks to the Music for reels folder";
+    const cut=Date.now()-30*864e5; const recent=reels.filter(p=>Date.parse(p.createdAt||0)>=cut).length;
+    if(recent>=2*usable) return `Reels are reusing the same ${usable} tracks: add a few fresh ones to the Music for reels folder`;
+    return "";
+  }
+  function todayHTML(){
+    if(!state.loaded) return "";
+    const items=[]; const soon=new Date(); soon.setDate(soon.getDate()+10); const soonKey=dayKey(soon);
+    const up=state.posts.filter(isUpcoming);
+    const toApprove=up.filter(p=>p.status==="draft"||p.status==="needs_changes").length;
+    if(toApprove&&state.canWrite) items.push({icon:"✅",text:`${toApprove} draft${toApprove===1?"":"s"} to approve`,attrs:`data-act="go" data-tab="approve" data-review="1"`});
+    const photos=up.filter(p=>needsPhoto(p)&&p.date&&p.date<=soonKey).length;
+    if(photos) items.push({icon:"📷",text:`${photos} post${photos===1?"":"s"} in the next 10 days need${photos===1?"s":""} a photo`,attrs:`data-act="go" data-tab="photos"`});
+    up.filter(p=>p.status==="approved"&&p.scheduleError).forEach(p=>items.push({icon:"⚠️",text:`“${p.title||fmtDate(p.date)}” couldn't be booked into Metricool`,attrs:`data-act="jump" data-id="${p._id}"`}));
+    if(state.groups.length){
+      const from=new Date(); from.setDate(from.getDate()-3); const fromKey=dayKey(from);
+      state.posts.filter(p=>(p.status==="posted"||(p.status==="scheduled"&&p.date<=todayKey))&&p.date>=fromKey).forEach(p=>{
+        const left=state.groups.filter(g=>!(p.sharedGroups||[]).includes(g._id)&&!nextAllowed(g));
+        if(left.length) items.push({icon:"👥",text:`Share “${p.title||"today's post"}” to ${left.length} group${left.length===1?"":"s"}`,attrs:`data-act="jump" data-id="${p._id}" data-share="1"`}); });
+    }
+    { const nf=freshFiles().length; if(nf&&state.canWrite){ const nv=freshFiles().filter(f=>f.kind==="video").length;
+      items.unshift({icon:"🆕",text:`${nf} new ${nv===nf?(nf===1?"video":"videos"):nv?"photos and videos":(nf===1?"photo":"photos")} in Drive: write a post`,attrs:`data-act="gofresh"`}); } }
+    { const mu=musicAlert(); if(mu&&state.canWrite) items.push({icon:"🎵",text:mu,attrs:`data-act="openmusic"`}); }
+    if(state.drive.loaded){ const n=state.drive.files.filter(needsName).length;
+      if(n) items.push({icon:"✏️",text:`${n} photo${n===1?"":"s"} in Drive still need${n===1?"s":""} a proper name`,attrs:`data-act="go" data-tab="photos"`}); }
+    const next=sorted().find(p=>p.status==="scheduled"&&p.date>=todayKey);
+    const nextLine=next?`<p class="note" style="margin:0">Next post out: <strong style="color:var(--ink)">${esc(next.title||"Untitled")}</strong>, ${esc(fmtDate(next.date))} at ${esc(fmtTime(next.time))}.</p>`:"";
+    return `<section class="today panel" aria-label="Today">
+      <h2>Today</h2>
+      ${items.length?`<div class="today-list">${items.map(i=>`<button type="button" class="today-item" ${i.attrs}><span class="ti2" aria-hidden="true">${i.icon}</span><span>${esc(i.text)}</span><span class="chev" aria-hidden="true">›</span></button>`).join("")}</div>`
+        :`<p style="margin:0;font-weight:700">All done for today 🎉</p>`}
+      ${nextLine}</section>`;
+  }
+  async function renameFileTo(id,raw,quiet){
+    const f=state.drive.files.find(x=>x.id===id); if(!f) return false;
+    let name=String(raw||"").trim().replace(/[\\/:*?"<>|]+/g," ").replace(/\s+/g," ");
+    if(!name){ toast("Type a name first."); return false; }
+    const ext=(f.name.match(/\.[A-Za-z0-9]{2,5}$/)||[""])[0];
+    if(ext&&!name.toLowerCase().endsWith(ext.toLowerCase())) name+=ext;
+    if(name===f.name) return true;
+    try{
+      await state.mcp.callTool(DRIVE,"update_file",{fileId:id,title:name},{cache:false});
+      const old=f.name; f.name=name; delete state.sugg[id];
+      if(!quiet) toast("Renamed in Drive", async()=>{ try{ await state.mcp.callTool(DRIVE,"update_file",{fileId:id,title:old},{cache:false}); f.name=old; render(); toast("Name changed back"); }catch(e){ toast("Couldn't change it back."); } });
+      return true;
+    }catch(e){
+      const m=mcpMessage(e)||"";
+      if(/scope|permission|insufficient|not allow|forbidden|403/i.test(m+" "+(e&&e.message||""))){
+        try{ await navigator.clipboard.writeText(name); }catch(_){}
+        if(!quiet){ window.open(f.url||`https://drive.google.com/file/d/${id}/view`,"_blank","noopener"); }
+        toast(quiet?"Google Drive only lets Claude rename files it uploaded itself, so some names weren't saved. Rename those in Drive.":`Google Drive only lets Claude rename files it uploaded itself. “${name}” is copied: in Drive, choose Rename and paste it.`);
+        return false;
+      }
+      toast(m.replace(/Metricool/g,"Google Drive")); return false; }
+  }
+  async function renameFile(id){
+    const inp=$("#rn-input"); if(!inp) return;
+    state.renameBusy=true; render();
+    const ok=await renameFileTo(id,inp.value);
+    state.renameBusy=false; if(ok) state.renaming=null; render();
+  }
+  function b64ToBlob(dataUrl){ const m=dataUrl.match(/^data:([^;]+);base64,(.*)$/); const bin=atob(m[2]); const u=new Uint8Array(bin.length); for(let i=0;i<bin.length;i++) u[i]=bin.charCodeAt(i); return new Blob([u],{type:m[1]}); }
+  const NAME_PROMPT=`This photo is from the social media folder of The Doodle Knot, a dog grooming and lifestyle boutique in Northwich (they also sell their own printed hoodies, tees, hats, scarves, socks, bags and kidswear).
+Suggest a short, descriptive file name for it: 3 to 8 plain words that say what is in the photo, so someone writing a social media caption knows exactly what it shows.
+For a dog: colour, likely breed or type, and what's happening or the style of groom (e.g. "Ginger cockapoo wet in blue towel", "Grey doodle fresh teddy bear cut on table"). Don't invent the dog's name.
+For clothing or products: colour, item and design (e.g. "Pink Flocking Legless hoodie on rail").
+If a person is modelling, say so without guessing who they are.
+Reply with the name only: no file extension, no quotation marks, no full stop.`;
+  async function suggestFor(id){
+    if(!state.sample) return;
+    state.sugg[id]={status:"loading"}; render();
+    try{
+      if(!(state.thumbs[id]&&state.thumbs[id].status==="ok")){ delete state.thumbs[id]; await loadThumb(id); }
+      const t=state.thumbs[id]; if(!t||t.status!=="ok") throw {code:"no_photo"};
+      const r=await state.sample(NAME_PROMPT,{images:[b64ToBlob(t.url)],modelTier:"quick",cache:false});
+      const name=String(r.text||"").split("\n")[0].replace(/^["'“”]+|["'“”.]+$/g,"").replace(/\.(jpe?g|png)$/i,"").trim().slice(0,100);
+      state.sugg[id]={status:"ok",text:name};
+    }catch(e){
+      state.sugg[id]={status:"error",msg:e&&e.code==="no_photo"?"Couldn't load the photo":e&&e.code==="rate_limited"?"Claude is busy, try again shortly":e&&e.code==="not_granted"?"Allow Claude for this page to use this":e&&(e.code==="images_unavailable"||e.code==="image_rejected")?"Claude couldn't look at this photo":"Couldn't suggest a name"};
+    }
+    render();
+    if(state.renaming===id&&state.sugg[id].status==="ok"){ const i=$("#rn-input"); if(i){ i.value=state.sugg[id].text; i.focus(); } }
+  }
+  async function suggestAll(){
+    const need=state.drive.files.filter(f=>needsName(f)&&!(state.sugg[f.id]&&state.sugg[f.id].status==="ok"));
+    state.suggesting=true; state.libAll=false; render();
+    for(const f of need){ if(!state.suggesting) break; await suggestFor(f.id); }
+    state.suggesting=false; render();
+  }
+  async function saveAllSugg(){
+    const ids=Object.keys(state.sugg).filter(id=>state.sugg[id].status==="ok");
+    state.savingAll=true; render(); let n=0;
+    for(const id of ids){ const el=$("#sg-"+CSS.escape(id)); const v=el?el.value:state.sugg[id].text; if(await renameFileTo(id,v,true)) n++; }
+    state.savingAll=false; render(); toast(`Renamed ${n} photo${n===1?"":"s"} in Drive`);
+  }
+  function renameEditorHTML(f,camera){
+    const base=f.name.replace(/\.[A-Za-z0-9]{2,5}$/,""); const sg=state.sugg[f.id];
+    const val=sg&&sg.status==="ok"?sg.text:(camera?"":base);
+    return `<input id="rn-input" type="text" maxlength="120" value="${esc(val)}" placeholder="e.g. Ginger cockapoo wet in blue towel" aria-label="New name" style="border:1px solid var(--line);border-radius:8px;padding:8px 10px;background:var(--surface);width:100%">
+      <span class="actions"><button class="btn primary small" data-act="renamesave" data-f="${esc(f.id)}" ${state.renameBusy?"disabled":""}>${state.renameBusy?"Saving…":"Save name"}</button>
+      ${state.sample?`<button class="btn small" data-act="suggest" data-f="${esc(f.id)}" ${sg&&sg.status==="loading"?"disabled":""}>${sg&&sg.status==="loading"?"Looking…":"✨ Suggest"}</button>`:""}
+      <button class="btn small ghost" data-act="renamecancel">Cancel</button></span>
+      ${sg&&sg.status==="error"?`<span class="when-tag" style="color:var(--warn)">${esc(sg.msg)}</span>`:""}`;
+  }
+  function libraryHTML(){
+    if(!state.driveOk) return "";
+    const d=state.drive;
+    let h=`<div class="list-head" style="margin-top:12px"><h2>Your Social Media folder</h2><span class="note">Give each photo a short description so Claude knows what's in it.</span></div>`;
+    if(d.loading&&!d.loaded) return h+`<div class="panel"><span class="busy">Looking in the Social Media folder…</span></div>`;
+    if(d.error) return h+`<div class="err">${esc(d.error)} <button class="btn small" data-act="pickreload">Try again</button></div>`;
+    if(!d.loaded){ setTimeout(()=>loadDrive(false),0); return h; }
+    const need=d.files.filter(needsName); const all=state.libAll||!need.length;
+    const files=all?d.files:need; const used=usedIds("");
+    h+=`<div class="actions"><span class="note">${need.length?`${need.length} of ${d.files.length} photos need a name.`:`All ${d.files.length} photos have names. 👍`}</span>
+      ${need.length?`<button class="btn small ghost" data-act="libfilter">${all?"Show only ones that need a name":"Show all photos"}</button>`:""}
+      ${need.length&&state.sample&&state.canWrite?`<button class="btn small primary" data-act="suggestall" ${state.suggesting?"disabled":""}>${state.suggesting?"Suggesting…":"✨ Suggest names for all"}</button>`:""}
+      ${state.suggesting?`<button class="btn small ghost" data-act="suggeststop">Stop</button>`:""}
+      ${Object.values(state.sugg).some(x=>x.status==="ok")&&!state.suggesting?`<button class="btn small ok" data-act="saveallsugg" ${state.savingAll?"disabled":""}>${state.savingAll?"Saving…":"Save all suggested names"}</button>`:""}
+      <button class="btn small ghost" data-act="pickreload" ${d.loading?"disabled":""}>${d.loading?"Refreshing…":"🔄 Refresh Google Drive"}</button></div>`;
+    h+=`<div class="lib">${files.map(f=>{ const editing=state.renaming===f.id; const base=f.name.replace(/\.[A-Za-z0-9]{2,5}$/,"");
+      return `<div class="lib-row"><span class="pthumb ${state.thumbs[f.id]&&state.thumbs[f.id].status==="ok"?"has":""}" data-thumb="${esc(f.id)}">${thumbInner(f.id)}</span>
+        <div class="pick-text" style="flex:1">
+          ${editing?renameEditorHTML(f,isCamera(f.name))
+          :`<span class="pick-name">${esc(f.name)}</span><span class="when-tag">${esc(f.folder)} · ${esc(f.created?new Date(f.created).toLocaleDateString("en-GB",{day:"numeric",month:"short"}):"")}${used.has(f.id)?" · used":""}</span>
+            ${(()=>{ const sg=state.sugg[f.id]; if(!sg) return "";
+              if(sg.status==="loading") return `<span class="busy">Claude is looking…</span>`;
+              if(sg.status==="error") return `<span class="when-tag" style="color:var(--warn)">${esc(sg.msg)}</span>`;
+              return `<span class="sugg"><span class="when-tag">✨ Suggested name</span><input id="sg-${esc(f.id)}" type="text" maxlength="120" value="${esc(sg.text)}" aria-label="Suggested name" style="border:1px solid var(--line);border-radius:8px;padding:6px 10px;background:var(--surface);width:100%"></span>`; })()}`}
+        </div>
+        ${editing||!state.canWrite||!state.mcp?"":`<button class="btn small" data-act="rename" data-f="${esc(f.id)}" aria-label="${isCamera(f.name)?"Name this photo":"Rename this photo"}">✏️<span class="rn-label"> ${isCamera(f.name)?"Name it":"Rename"}</span></button>`}</div>`; }).join("")}</div>`;
+    return h;
+  }
+  function renderList(){
+    const area=$("#listArea"); let posts, title, sub="", emptyMsg;
+    if(state.tab==="approve"){
+      posts=sorted().filter(p=>isUpcoming(p)&&(p.status==="draft"||p.status==="needs_changes"));
+      title="Waiting for approval"; sub=posts.length&&state.canWrite?`<button class="btn primary small" data-act="reviewstart">▶ Review one by one</button>`:"Read each one through and approve it, or send it back.";
+      if(state.review.on && state.loaded){
+        const n=posts.length; if(state.review.idx>=n) state.review.idx=Math.max(0,n-1);
+        let h=`<div class="list-head"><h2>Review drafts</h2></div>`;
+        if(!n){ area.innerHTML=h+`<div class="empty"><strong>All caught up 🎉</strong>Every draft has been approved or sent back.<br><br><button class="btn primary small" data-act="reviewexit">Done</button></div>`; return; }
+        const cur=posts[state.review.idx];
+        h+=`<div class="review-bar"><span>Post ${state.review.idx+1} of ${n}</span><span class="actions">
+          <button class="btn small" data-act="reviewprev" ${state.review.idx===0?"disabled":""}>← Back</button>
+          <button class="btn small" data-act="reviewnext" ${state.review.idx>=n-1?"disabled":""}>Skip →</button>
+          <button class="btn small ghost" data-act="reviewexit">Exit</button></span></div>`;
+        area.innerHTML=h+postHTML(cur); return;
+      }
+      emptyMsg=["All caught up","Nothing is waiting for approval."];
+    } else if(state.tab==="photos"){
+      posts=sorted().filter(p=>isUpcoming(p)&&needsPhoto(p));
+      title="Photos needed"; sub=state.driveOk?`${state.sample&&posts.length?`<button class="btn small" data-act="autopickall" ${state.autoPicking?"disabled":""}>✨ Choose photos for all</button> `:""}<button class="btn small" data-act="pickreload" ${state.drive.loading?"disabled":""}>${state.drive.loading?"Refreshing…":"🔄 Refresh Google Drive"}</button>`:"Instagram won't publish a post without at least one photo.";
+      emptyMsg=["Every post has a photo","Nice work."];
+    } else if(state.selDay){
+      posts=sorted().filter(p=>p.date===state.selDay);
+      title=fmtDate(state.selDay); sub=`<button class="btn small ghost" data-act="clearday">Show all upcoming</button>`;
+      emptyMsg=["Nothing planned this day",`Use “+ New post” to add one.`];
+    } else {
+      posts=sorted().filter(isUpcoming);
+      title="Coming up"; emptyMsg=["No posts planned yet","Add one with “+ New post”, or ask Claude to draft a few."];
+    }
+    let h=(state.tab==="plan"&&!state.selDay?todayHTML():"")+`<div class="list-head"><h2>${esc(title)}</h2><span class="note">${sub}</span>${state.tab==="plan"&&!state.selDay&&state.loaded&&posts.length?`<button class="btn small" data-act="wapreview" ${state.wapBusy?"disabled":""}>${state.wapBusy?"Making previews…":"📲 Share for WhatsApp"}</button>`:""}</div>`;
+    if(state.creating) h+=editorHTML(state.creating);
+    if(!state.loaded) h+=`<div class="empty"><strong>Loading posts…</strong>This takes a second.</div>`;
+    else if(!posts.length) h+=`<div class="empty"><strong>${emptyMsg[0]}</strong>${emptyMsg[1]}</div>`;
+    else h+=posts.map(postHTML).join("");
+    if(state.loaded && state.tab==="plan" && !state.selDay){
+      const past=sorted().filter(p=>!isUpcoming(p)).reverse();
+      if(past.length) h+=`<details class="panel" id="pastBox" ${state.pastOpen?"open":""}><summary class="note" style="cursor:pointer;font-weight:800">Earlier posts (${past.length})</summary><div class="list" style="margin-top:12px">${past.map(postHTML).join("")}</div></details>`;
+    }
+    if(state.tab==="photos") h+=libraryHTML();
+    area.innerHTML=h;
+  }
+
+  /* ---------- WhatsApp preview: one image per upcoming post (next 7 days) plus a ready-to-send message ---------- */
+  async function wapImageFor(id){
+    if(state.mcp){ try{ const r=await state.mcp.callTool(DRIVE,"download_file_content",{fileId:id},{cache:false}); const b=findB64(r);
+      if(b){ const img=new Image(); await new Promise((ok,no)=>{ img.onload=ok; img.onerror=no; img.src=`data:${b.mime||"image/jpeg"};base64,${b.data}`; }); return img; } }catch(e){} }
+    if(!(state.thumbs[id]&&state.thumbs[id].status==="ok")){ delete state.thumbs[id]; await loadThumb(id); }
+    const t=state.thumbs[id]; if(!t||t.status!=="ok") return null;
+    const img=new Image(); await new Promise((ok,no)=>{ img.onload=ok; img.onerror=no; img.src=t.url; }); return img;
+  }
+  function wapWrap(ctx,text,maxW){ const out=[]; String(text||"").split("\n").forEach(par=>{ if(!par.trim()){ out.push(""); return; } let line=""; par.split(/\s+/).forEach(w=>{ const t=line?line+" "+w:w; if(ctx.measureText(t).width>maxW&&line){ out.push(line); line=w; } else line=t; }); out.push(line); }); return out; }
+  function wapWhen(p){ const d=new Date(`${p.date}T${p.time||"10:00"}:00`); return d.toLocaleDateString("en-GB",{weekday:"short",day:"numeric",month:"short"})+", "+d.toLocaleTimeString("en-GB",{hour:"numeric",minute:"2-digit"}).replace(":00","").replace(" ",""); }
+  async function wapCard(p,i,n){
+    const W=1080, pad=56, imgH=1350;
+    const meas=document.createElement("canvas").getContext("2d"); meas.font="34px system-ui,-apple-system,Segoe UI,Roboto,sans-serif";
+    const lines=wapWrap(meas,p.text,W-pad*2);
+    const H=150+imgH+60+lines.length*48+70;
+    const c=document.createElement("canvas"); c.width=W; c.height=H; const x=c.getContext("2d");
+    x.fillStyle="#ffffff"; x.fillRect(0,0,W,H);
+    x.fillStyle="#16191d"; x.font="bold 40px system-ui,-apple-system,Segoe UI,Roboto,sans-serif"; x.fillText(`Post ${i} of ${n}`,pad,70);
+    x.fillStyle="#5b6570"; x.font="32px system-ui,-apple-system,Segoe UI,Roboto,sans-serif"; x.fillText(wapWhen(p)+"  ·  Facebook & Instagram",pad,118);
+    const id=(p.driveFileIds||[])[0]; const top=150;
+    x.fillStyle="#eef2f5"; x.fillRect(0,top,W,imgH);
+    if(p.hasVideo){ x.fillStyle="#16191d"; x.fillRect(0,top,W,imgH); x.fillStyle="#ffffff"; x.textAlign="center"; x.font="bold 120px system-ui"; x.fillText("▶",W/2,top+imgH/2); x.font="40px system-ui,-apple-system,Segoe UI,Roboto,sans-serif"; x.fillText("Video – sent separately",W/2,top+imgH/2+90); x.textAlign="left"; }
+    else if(id){ const img=await wapImageFor(id); if(img){ const s=Math.max(W/img.width,imgH/img.height); const dw=img.width*s, dh=img.height*s; x.drawImage(img,(W-dw)/2,top+(imgH-dh)/2,dw,dh); } else { x.fillStyle="#5b6570"; x.textAlign="center"; x.font="40px system-ui"; x.fillText("Photo not available",W/2,top+imgH/2); x.textAlign="left"; } }
+    else { x.fillStyle="#5b6570"; x.textAlign="center"; x.font="40px system-ui"; x.fillText("Photo to be added",W/2,top+imgH/2); x.textAlign="left"; }
+    x.fillStyle="#16191d"; x.font="34px system-ui,-apple-system,Segoe UI,Roboto,sans-serif"; let y=top+imgH+70; lines.forEach(l=>{ x.fillText(l,pad,y); y+=48; });
+    return await new Promise(r=>c.toBlob(r,"image/jpeg",0.88));
+  }
+  async function waPreview(){
+    if(state.wapBusy) return;
+    const end=new Date(); end.setDate(end.getDate()+7); const endKey=dayKey(end);
+    const posts=sorted().filter(isUpcoming).filter(p=>p.date&&p.date<=endKey&&p.status!=="posted");
+    if(!posts.length){ toast("No posts in the next 7 days to share."); return; }
+    state.wapBusy=true; render();
+    try{
+      const files=[]; let i=0;
+      for(const p of posts){ i++; const b=await wapCard(p,i,posts.length); if(b) files.push({blob:b,name:`post-${i}-${p.date}.jpg`,p}); }
+      const msg=`Hi! Here are your posts for the next week 👇\n\n`+posts.map((p,k)=>`${k+1}. ${wapWhen(p)}: ${p.title||"Post"}${p.hasVideo?" (video, sent separately)":""}`).join("\n")+`\n\nReply “all good”, or tell us what to change, e.g. “2: use a different photo”.`;
+      const fileObjs=files.map(f=>new File([f.blob],f.name,{type:"image/jpeg"}));
+      let shared=false;
+      try{ if(navigator.canShare&&navigator.canShare({files:fileObjs})){ await navigator.share({files:fileObjs,text:msg}); shared=true; } }catch(e){ if(e&&e.name==="AbortError") shared=true; }
+      if(!shared) wapOverlay(files,msg,posts);
+    }catch(e){ toast("Couldn't make the previews. Try again in a moment."); }
+    state.wapBusy=false; render();
+  }
+  function wapOverlay(files,msg,posts){
+    const old=document.getElementById("wapOv"); if(old) old.remove();
+    const ov=document.createElement("div"); ov.id="wapOv";
+    ov.style.cssText="position:fixed;inset:0;z-index:9999;background:rgba(0,0,0,.6);overflow:auto;padding:16px";
+    const box=document.createElement("div"); box.style.cssText="max-width:520px;margin:0 auto;background:var(--surface,#fff);color:var(--ink,#16191d);border-radius:16px;padding:16px;display:grid;gap:12px";
+    box.innerHTML=`<div style="display:flex;justify-content:space-between;align-items:center;gap:8px"><strong>WhatsApp preview</strong><button class="btn small ghost" id="wapClose">Close</button></div>
+      <p class="note" style="margin:0">1. Tap <strong>Copy message</strong> and paste it into WhatsApp. 2. Save each picture (press and hold, or right-click → Save image) and send them in order.${posts.some(p=>p.hasVideo)?" 3. Send any videos from Drive using <strong>Open video</strong>.":""}</p>
+      <textarea id="wapMsg" readonly rows="7" style="width:100%;border:1px solid var(--line,#ddd);border-radius:8px;padding:8px;font:inherit;background:var(--surface,#fff);color:inherit">${esc(msg)}</textarea>
+      <div style="display:flex;gap:8px;flex-wrap:wrap"><button class="btn primary" id="wapCopy">Copy message</button><button class="btn" id="wapSaveAll">Save all pictures</button></div>
+      <p class="note" style="margin:0">On WhatsApp for PC: paste the message, then drag the saved pictures into the chat (or use the paperclip → Photos & videos). Or tap <strong>Copy picture</strong> under each one and paste it straight into the chat.</p>`;
+    files.forEach((f,k)=>{ const url=URL.createObjectURL(f.blob); const wrap=document.createElement("div"); wrap.style.cssText="display:grid;gap:6px";
+      const vid=f.p.hasVideo&&(f.p.photoLinks||[])[0];
+      wrap.innerHTML=`<img src="${url}" alt="Preview of post ${k+1}" style="width:100%;border-radius:10px;border:1px solid var(--line,#ddd)"><div style="display:flex;gap:8px;flex-wrap:wrap"><button class="btn small" data-wcopy="${k}">Copy picture ${k+1}</button><button class="btn small" data-wsave="${k}">Save picture ${k+1}</button>${vid?`<a class="btn small" href="${esc(vid)}" target="_blank" rel="noopener">Open video ${k+1} in Drive</a>`:""}</div>`;
+      box.appendChild(wrap); });
+    const saveOne=async f=>{ const dl=window.claude&&await window.claude.use("downloads"); if(dl){ await dl.save({filename:f.name,data:f.blob}); return true; }
+      const a=document.createElement("a"); a.href=URL.createObjectURL(f.blob); a.download=f.name; document.body.appendChild(a); a.click(); a.remove(); return true; };
+    box.querySelectorAll("[data-wsave]").forEach(b=>b.onclick=async()=>{ try{ await saveOne(files[+b.dataset.wsave]); }catch(e){ if(!(e&&/declin|cancel|abort/i.test(String(e.code||e.message||"")))) toast("Couldn't save that picture. Right-click it and choose Save image instead."); } });
+    box.querySelectorAll("[data-wcopy]").forEach(b=>b.onclick=async()=>{ const f=files[+b.dataset.wcopy];
+      try{ const png=await new Promise(r=>{ const im=new Image(); im.onload=()=>{ const c=document.createElement("canvas"); c.width=im.width; c.height=im.height; c.getContext("2d").drawImage(im,0,0); c.toBlob(r,"image/png"); }; im.src=URL.createObjectURL(f.blob); });
+        await navigator.clipboard.write([new ClipboardItem({"image/png":png})]); toast(`Picture ${+b.dataset.wcopy+1} copied: paste it into WhatsApp`); }
+      catch(e){ toast("Your browser won't copy pictures from here. Use Save picture, then drag it into WhatsApp."); } });
+    box.querySelector("#wapSaveAll").onclick=async()=>{ let n=0; for(const f of files){ try{ if(await saveOne(f)) n++; }catch(e){ break; } } if(n) toast(`Saved ${n} picture${n===1?"":"s"}`); };
+    ov.appendChild(box); document.body.appendChild(ov);
+    ov.addEventListener("click",e=>{ if(e.target===ov) ov.remove(); });
+    box.querySelector("#wapClose").onclick=()=>ov.remove();
+    box.querySelector("#wapCopy").onclick=async()=>{ const ta=box.querySelector("#wapMsg");
+      try{ await navigator.clipboard.writeText(msg); toast("Message copied: paste it into WhatsApp"); return; }catch(e){}
+      try{ ta.focus(); ta.select(); if(document.execCommand("copy")){ toast("Message copied: paste it into WhatsApp"); return; } }catch(e){}
+      ta.focus(); ta.select(); toast("The message is selected: press Ctrl+C to copy it"); };
+  }
+
+  function themeState(t){ if(t.to&&t.to<todayKey) return "past"; if(t.from&&t.from>todayKey) return "soon"; return "now"; }
+  function activeThemes(onDate){ const k=onDate||todayKey; return state.themes.filter(t=>(!t.from||t.from<=k)&&(!t.to||t.to>=k)); }
+  function renderThemes(){
+    const el=$("#themeList"); $("#themeForm").hidden=!state.canWrite;
+    if(!state.loaded){ el.innerHTML=""; return; }
+    if(!state.themes.length){ el.innerHTML=`<div class="empty"><strong>No themes yet</strong>Add one above, like “Christmas gifts for dog lovers” or “Book your January groom”.</div>`; return; }
+    const order={now:0,soon:1,past:2};
+    const ts=state.themes.slice().sort((a,b)=>order[themeState(a)]-order[themeState(b)]||(a.from||"").localeCompare(b.from||""));
+    el.innerHTML=ts.map(t=>{ const s=themeState(t);
+      const span=t.from||t.to?`${t.from?fmtDate(t.from):"Now"} to ${t.to?fmtDate(t.to):"no end date"}`:"Ongoing";
+      const tag=s==="now"?"Running":s==="soon"?"Starts "+fmtDate(t.from):"Finished";
+      return `<div class="theme ${s==="past"?"past":s==="soon"?"soon":""}"><p>${esc(t.text)}</p><span class="when-tag">${esc(tag)} · ${esc(span)}</span>
+        ${state.canWrite?`<button class="btn small ghost danger" data-act="themedel" data-id="${t._id}">Remove</button>`:""}</div>`; }).join("");
+  }
+  function renderIdeas(){
+    renderThemes();
+    const list=$("#ideaList");
+    if(!state.loaded){ list.innerHTML=`<div class="empty"><strong>Loading ideas…</strong></div>`; return; }
+    const ideas=state.ideas.slice().sort((a,b)=>(a.used?1:0)-(b.used?1:0)||(b.createdAt||"").localeCompare(a.createdAt||""));
+    if(!ideas.length){ list.innerHTML=`<div class="empty"><strong>No ideas yet</strong>Type one above. Anything goes: new stock, a happy customer, a funny dog moment.</div>`; return; }
+    list.innerHTML=ideas.map(i=>`<div class="idea ${i.used?"used":""}"><p>${esc(i.text)}</p>
+      ${state.canWrite?`<div class="actions">${i.used?`<span class="note">Turned into a post</span>`:`<button class="btn small" data-act="ideapost" data-id="${i._id}">Make it a post</button>`}
+      <button class="btn small ghost danger" data-act="ideadel" data-id="${i._id}">Remove</button></div>`:""}</div>`).join("");
+  }
+
+  function nextAllowed(g){ if(!g.gapDays||!g.lastSharedAt) return null; const t=new Date(g.lastSharedAt); t.setDate(t.getDate()+Number(g.gapDays));
+    return t>new Date()?t:null; }
+  function readyText(g){ const n=nextAllowed(g); if(!n) return g.gapDays?"Ready to post":"No limit";
+    return "Next post from "+n.toLocaleDateString("en-GB",{weekday:"short",day:"numeric",month:"short"})+(n.getHours()||n.getMinutes()?" "+n.toLocaleTimeString("en-GB",{hour:"numeric",minute:"2-digit"}):""); }
+  /* ---------- stats ---------- */
+  const num=v=>{ const n=Number(v); return isFinite(n)?n:0; };
+  const fmtN=n=>n>=10000?(n/1000).toFixed(0)+"k":n>=1000?(n/1000).toFixed(1)+"k":String(n);
+  const norm=t=>String(t||"").toLowerCase().replace(/https?:\/\/\S+/g,"").replace(/[^a-z0-9]+/g," ").trim().slice(0,60);
+  function parseStamp(v){ const s=String(v||""); if(s.length<8) return null; return new Date(+s.slice(0,4),+s.slice(4,6)-1,+s.slice(6,8),+(s.slice(8,10)||0),+(s.slice(10,12)||0)); }
+  function dayKey(d){ return key(d.getFullYear(),d.getMonth(),d.getDate()); }
+  async function loadStats(force){
+    if(!state.mcp && state.db && !state.stats.loading){
+      state.stats.loading=true; render();
+      try{ const d=await state.db.doc("stats/latest").get(); const x=d.exists?d.data():null;
+        if(x){ const rows=r=>r||[];
+          state.stats.fb=rows(x.fb).map(r=>({when:parseStamp(r[0]),text:r[1]||"",url:r[2]||"",reach:num(r[3]),reactions:num(r[4]),comments:num(r[5]),shares:num(r[6])})).filter(x=>x.when);
+          state.stats.ig=rows(x.ig).map(r=>({when:parseStamp(r[0]),text:r[1]||"",url:r[2]||"",reach:num(r[3]),likes:num(r[4]),comments:num(r[5]),shares:num(r[6]),saves:num(r[7]),follows:num(r[8])})).filter(x=>x.when);
+          state.stats.loadedAt=Date.parse(x.at)||Date.now(); state.stats.loaded=true; }
+        else state.stats.error="Stats arrive after the next scheduled update (twice a day).";
+      }catch(e){ state.stats.error="Couldn't load stats."; }
+      state.stats.loading=false; render(); return;
+    }
+    if(!state.mcp || state.stats.loading) return;
+    state.stats.loading=true; state.stats.error=""; render();
+    const now=new Date(); const from=new Date(now); from.setDate(from.getDate()-90);
+    const iso=d=>dayKey(d)+"T00:00:00"+offsetFor(dayKey(d),12);
+    const toIso=dayKey(now)+"T23:59:59"+offsetFor(dayKey(now),23);
+    const opts={cache:force?{staleTime:1800000,gcTime:86400000,refresh:true}:{staleTime:1800000,gcTime:86400000}};
+    try{
+      const [fb,ig]=await Promise.all([
+        state.mcp.callTool(SRV,"getAnalyticsDataByMetrics",{brandId:BRAND,from:iso(from),to:toIso,metrics:["FBPO02","FBPO03","FBPO06","FBPO12","FBPO13","FBPO08","FBPO14"]},opts),
+        state.mcp.callTool(SRV,"getAnalyticsDataByMetrics",{brandId:BRAND,from:iso(from),to:toIso,metrics:["IGPO02","IGPO03","IGPO06","IGPO14","IGPO13","IGPO08","IGPO27","IGPO15","IGPO29"]},opts)
+      ]);
+      const rows=r=>(r&&r.payload&&r.payload.rows)||[];
+      state.stats.fb=rows(fb).map(r=>({when:parseStamp(r[0]),text:r[1]||"",url:r[2]||"",reach:num(r[3]),reactions:num(r[4]),comments:num(r[5]),shares:num(r[6])})).filter(x=>x.when);
+      state.stats.ig=rows(ig).map(r=>({when:parseStamp(r[0]),text:r[1]||"",url:r[2]||"",reach:num(r[3]),likes:num(r[4]),comments:num(r[5]),shares:num(r[6]),saves:num(r[7]),follows:num(r[8])})).filter(x=>x.when);
+      state.stats.loadedAt=(fb&&fb.cache&&fb.cache.storedAt)||Date.now();
+      state.stats.loaded=true;
+      markPosted();
+    }catch(e){ state.stats.error=mcpMessage(e); }
+    state.stats.loading=false; render();
+  }
+  function combined(){
+    const items=[]; const used=new Set();
+    for(const f of state.stats.fb){
+      const k=norm(f.text); const i=state.stats.ig.findIndex((g,j)=>!used.has(j)&&norm(g.text)===k&&Math.abs(g.when-f.when)<36*3600e3);
+      const g=i>=0?state.stats.ig[i]:null; if(i>=0) used.add(i);
+      items.push({when:f.when,text:f.text,fb:f,ig:g});
+    }
+    state.stats.ig.forEach((g,j)=>{ if(!used.has(j)) items.push({when:g.when,text:g.text,fb:null,ig:g}); });
+    items.forEach(it=>{ it.reach=(it.fb?it.fb.reach:0)+(it.ig?it.ig.reach:0); it.inter=(it.fb?it.fb.reactions+it.fb.comments+it.fb.shares:0)+(it.ig?it.ig.likes+it.ig.comments+it.ig.shares+it.ig.saves:0); });
+    return items.sort((a,b)=>b.when-a.when);
+  }
+  function statsFor(p){
+    if(!state.stats.loaded||!p.date) return null; const k=norm(p.text);
+    if(!k) return null;
+    return combined().find(it=>norm(it.text)===k && Math.abs(new Date(dayKey(it.when))-new Date(p.date))<=2*86400e3) || null;
+  }
+  function statLineHTML(p){
+    if(p.status!=="posted"&&p.status!=="scheduled") return "";
+    const it=statsFor(p); if(!it) return "";
+    const parts=[`👀 <b>${fmtN(it.reach)}</b> reached`];
+    if(it.fb) parts.push(`FB <b>${it.fb.reactions}</b> reactions · <b>${it.fb.comments}</b> comments · <b>${it.fb.shares}</b> shares`);
+    if(it.ig) parts.push(`IG <b>${it.ig.likes}</b> likes · <b>${it.ig.comments}</b> comments · <b>${it.ig.saves}</b> saves`);
+    return `<div class="statline">${parts.join("<span>·</span>")}</div>`;
+  }
+  async function markPosted(){
+    if(!state.canWrite) return;
+    for(const p of state.posts){
+      if(p.status!=="scheduled") continue; const it=statsFor(p); if(!it) continue;
+      await write(()=>docRef("posts",p._id).update({status:"posted",fbUrl:it.fb?it.fb.url:"",igUrl:it.ig?it.ig.url:""}));
+    }
+  }
+  function insightsHTML(){
+    const i=state.insights; if(!i) return `<div class="panel note"><strong style="color:var(--ink)">What's working</strong><br>Claude reviews your post stats on the 1st and 15th of each month and writes up what's working here. It needs a few weeks of posts before the patterns are reliable.</div>`;
+    const when=i.updatedAt?new Date(i.updatedAt).toLocaleDateString("en-GB",{day:"numeric",month:"short"}):"";
+    const list=a=>(Array.isArray(a)?a:[]).filter(Boolean);
+    return `<div class="panel" style="display:flex;flex-direction:column;gap:10px">
+      <div class="list-head"><h2 style="font-size:24px">What's working</h2><span class="note">${when?"Reviewed "+esc(when):""}${i.postsAnalysed?` · ${esc(i.postsAnalysed)} posts`:""}${i.confidence?` · ${esc(i.confidence)}`:""}</span></div>
+      ${i.summary?`<p style="margin:0;font-weight:700">${esc(i.summary)}</p>`:""}
+      ${list(i.findings).length?`<ul style="margin:0;padding-left:20px;display:flex;flex-direction:column;gap:6px">${list(i.findings).map(f=>`<li>${typeof f==="string"?esc(f):`<strong>${esc(f.title||"")}</strong>${f.detail?" "+esc(f.detail):""}`}</li>`).join("")}</ul>`:""}
+      ${list(i.recommendations).length?`<div class="statline" style="flex-direction:column;align-items:flex-start;gap:4px"><b>Trying next</b>${list(i.recommendations).map(r=>`<span>• ${esc(r)}</span>`).join("")}</div>`:""}
+    </div>`;
+  }
+  function renderStats(){
+    document.querySelectorAll("[data-period]").forEach(b=>b.setAttribute("aria-pressed",String(Number(b.dataset.period)===state.period)));
+    const el=$("#statsBody"); const st=state.stats;
+    if(!state.mcp&&!state.db){ el.innerHTML=`<div class="empty"><strong>Stats need Metricool</strong>Open this hub while signed in to the Claude account that has Metricool connected.</div>`; return; }
+    if(st.error&&!st.loaded){ el.innerHTML=`<div class="err">${esc(st.error)}</div>`; return; }
+    if(!st.loaded){ el.innerHTML=`<div class="empty"><strong>${st.loading?"Fetching stats from Metricool…":"Stats not loaded yet"}</strong>${st.loading?"This takes a few seconds.":""}</div>`; if(!st.loading) loadStats(false); return; }
+    const since=new Date(); since.setDate(since.getDate()-state.period);
+    const items=combined().filter(it=>it.when>=since);
+    const sum=f=>items.reduce((a,it)=>a+f(it),0);
+    const tiles=[["Posts",items.length],["People reached",sum(it=>it.reach)],["Likes & reactions",sum(it=>(it.fb?it.fb.reactions:0)+(it.ig?it.ig.likes:0))],["Comments",sum(it=>(it.fb?it.fb.comments:0)+(it.ig?it.ig.comments:0))],["Shares & saves",sum(it=>(it.fb?it.fb.shares:0)+(it.ig?it.ig.shares+it.ig.saves:0))],["New IG followers",sum(it=>it.ig?it.ig.follows:0)]];
+    const top=items.slice().sort((a,b)=>b.reach-a.reach)[0];
+    const when=st.loadedAt?new Date(st.loadedAt).toLocaleTimeString("en-GB",{hour:"numeric",minute:"2-digit"}):"";
+    let h=insightsHTML()+`<div class="tiles">${tiles.map(([l,v])=>`<div class="tile"><b>${fmtN(v)}</b><span>${esc(l)}</span></div>`).join("")}</div>`;
+    if(st.error) h+=`<div class="err">Couldn't refresh: ${esc(st.error)} Showing figures from ${esc(when)}.</div>`;
+    if(!items.length){ h+=`<div class="empty"><strong>No posts in the last ${state.period} days</strong>Posts appear here once they've gone out.</div>`; el.innerHTML=h; return; }
+    h+=`<div class="stat-table-wrap"><table class="stats"><thead><tr><th>Date</th><th>Post</th><th>Reached</th><th>Facebook<br>reactions · comments · shares</th><th>Instagram<br>likes · comments · saves</th></tr></thead><tbody>`+
+      items.map(it=>`<tr><td class="num">${esc(it.when.toLocaleDateString("en-GB",{day:"numeric",month:"short"}))}</td>
+        <td><div class="snip">${esc(it.text.split("\n")[0])}${top&&it===top&&items.length>1?`<span class="top-badge">Top post</span>`:""}</div>
+          ${it.fb&&it.fb.url?`<a href="${esc(it.fb.url)}" target="_blank" rel="noopener">Facebook</a> `:""}${it.ig&&it.ig.url?`<a href="${esc(it.ig.url)}" target="_blank" rel="noopener">Instagram</a>`:""}</td>
+        <td class="num">${fmtN(it.reach)}</td>
+        <td class="num">${it.fb?`${it.fb.reactions} · ${it.fb.comments} · ${it.fb.shares}`:"–"}</td>
+        <td class="num">${it.ig?`${it.ig.likes} · ${it.ig.comments} · ${it.ig.saves}`:"–"}</td></tr>`).join("")+`</tbody></table></div>`;
+    if(when) h+=`<p class="note">Last fetched at ${esc(when)}.</p>`;
+    el.innerHTML=h;
+  }
+  function groupsSorted(){ return state.groups.slice().sort((a,b)=>(a.name||"").localeCompare(b.name||"")); }
+  function renderGroups(){
+    const el=$("#groupList");
+    if(!state.loaded){ el.innerHTML=""; return; }
+    if(!state.groups.length){ el.innerHTML=`<div class="empty"><strong>No groups yet</strong>Add the Facebook groups you usually share to, with their links.</div>`; return; }
+    el.innerHTML=groupsSorted().map(g=>{ const n=state.posts.filter(p=>(p.sharedGroups||[]).includes(g._id)).length;
+      const wait=nextAllowed(g);
+      const rules=[g.noShare?"Post fresh, don't use Share":"", g.footer?"Adds: "+g.footer.replace(/\s+/g," "):""].filter(Boolean).join(" · ");
+      return `<div class="theme ${wait?"soon":""}"><p>${esc(g.name)}${rules?`<br><span class="when-tag">${esc(rules)}</span>`:""}</p><span class="when-tag">${g.gapDays?`One post every ${esc(g.gapDays)} day${g.gapDays==1?"":"s"} · `:""}${esc(readyText(g))} · ${n} post${n===1?"":"s"} shared</span>
+        <a class="btn small" href="${esc(g.url)}" target="_blank" rel="noopener">Open group</a>
+        ${state.canWrite?`<button class="btn small ghost danger" data-act="groupdel" data-id="${g._id}">Remove</button>`:""}</div>`; }).join("");
+  }
+  function shareHTML(p){
+    if(p.status!=="scheduled" && p.status!=="posted") return "";
+    const done=(p.sharedGroups||[]).filter(id=>state.groups.some(g=>g._id===id));
+    const open=state.sharing.has(p._id);
+    const label=state.groups.length?`Share to groups · ${done.length} of ${state.groups.length} done`:"Share to groups";
+    let h=`<div class="actions"><button class="btn small" data-act="sharetoggle" data-id="${p._id}" aria-expanded="${open}">👥 ${esc(label)}</button></div>`;
+    if(!open) return h;
+    if(!state.groups.length) return h+`<div class="note">Add your groups in the <strong>Groups</strong> tab first.</div>`;
+    h+=`<div class="panel" style="display:flex;flex-direction:column;gap:10px">
+      <div class="actions"><button class="btn primary small" data-act="copycap" data-id="${p._id}">Copy caption</button>
+      ${(p.photoLinks||[]).map((u,i)=>`<a class="btn small ghost" href="${esc(u)}" target="_blank" rel="noopener">Open photo ${i+1}</a>`).join("")}</div>
+      <textarea id="cap-${p._id}" readonly hidden style="width:100%;min-height:120px;border:1px solid var(--line);border-radius:10px;padding:10px;background:var(--surface-2)">${esc(p.text)}</textarea>
+      ${groupsSorted().map(g=>`<label class="theme" style="cursor:pointer"><input type="checkbox" data-share="${p._id}" data-g="${g._id}" ${done.includes(g._id)?"checked":""} ${state.canWrite?"":"disabled"}>
+        <p>${esc(g.name)}${!done.includes(g._id)&&nextAllowed(g)?`<br><span class="when-tag" style="color:var(--warn)">⏳ ${esc(readyText(g))}</span>`:""}${g.noShare?`<br><span class="when-tag">Post fresh: paste the caption and add the photo. Don't use Share.</span>`:""}</p>
+        ${g.footer?`<button type="button" class="btn small primary" data-act="copygroup" data-id="${p._id}" data-g="${g._id}">Copy for this group</button>`:""}
+        <a class="btn small" href="${esc(g.url)}" target="_blank" rel="noopener">Open group</a></label>`).join("")}
+    </div>`;
+    return h;
+  }
+  function render(){
+    const pl=document.querySelector(".pick-list"); const plTop=pl?pl.scrollTop:0;
+    renderInner();
+    const pl2=document.querySelector(".pick-list"); if(pl2) pl2.scrollTop=plTop;
+    observeThumbs();
+  }
+  function renderInner(){
+    renderSummary();
+    document.querySelectorAll(".tab").forEach(t=>t.setAttribute("aria-selected",String(t.dataset.tab===state.tab)));
+    $("#view-main").hidden = ["ideas","groups","stats"].includes(state.tab); $("#view-ideas").hidden = state.tab!=="ideas"; $("#view-groups").hidden = state.tab!=="groups"; $("#view-stats").hidden = state.tab!=="stats";
+    const solo=state.review.on&&state.tab==="approve"; $("#calPanel").hidden=solo; $("#view-main").classList.toggle("solo",solo);
+    $("#newBtn").hidden=!state.canWrite;
+    $("#ideaForm").hidden=!state.canWrite; $("#groupForm").hidden=!state.canWrite;
+    if(state.tab==="ideas") renderIdeas(); else if(state.tab==="groups") renderGroups(); else if(state.tab==="stats") renderStats(); else { renderCal(); renderList(); }
+  }
+
+  /* ---------- data ---------- */
+  async function write(fn,okMsg){
+    try{ await fn(); if(okMsg) toast(okMsg); }
+    catch(e){
+      if(e&&e.code==="invalid_argument"&&!state.writeChecked){ state.canWrite=false; render(); toast("You can view this hub but not change it."); }
+      else toast("That didn't save. Check your connection and try again.");
+    }
+  }
+  const docRef=(c,id)=>state.db.collection(c).doc(id);
+
+  /* ---------- Write it for me ---------- */
+  const HOUSE_RULES=`You write Facebook and Instagram captions for The Doodle Knot, a dog grooming and lifestyle boutique at 83 Witton Street, Northwich, Cheshire (thedoodleknot.co.uk), run by Heather.
+Rules:
+- The post is from The Doodle Knot. Flocking Legless (adult clothing) and Little Flockers (kidswear) are their own clothing ranges and can be mentioned as products.
+- Tone: quirky, warm and playful, with dog, doodle and knot puns (e.g. "Black Furday", "Knot to be missed", "pawsitively"). A few emojis. Never plain or corporate.
+- Never suggest the shop is closing, failing, having a clearance, "everything must go" or "last chance".
+- Don't mention prices. Don't mention Ruffwear. They don't sell dog treats.
+- Products: hoodies, zoodies, tees, hats, scarves, socks, bags, kidswear; personalisation available. Dog grooming by appointment, bookable at thedoodleknot.co.uk.
+- Medium length (60 to 140 words). Every post must include the address "83 Witton Street, Northwich" and the website link thedoodleknot.co.uk near the end, then 3 to 5 hashtags (never more than 5): always #TheDoodleKnot and #Northwich, plus 1 to 3 that fit the post (e.g. #ShopLocalNorthwich, #DogGrooming, #Cockapoo, #ChristmasGifts).
+- Only describe things the brief says. Don't invent customer names, dogs or quotes.
+- Often (not always) ask the audience to engage, where it fits naturally: some of their best-performing posts asked a simple question with an easy way to answer, e.g. "Would you love a personalised banner for your dog? Give us a 👍 if so!", "Which colour would you pick, grey or pink? Tell us in the comments", "Tag a friend whose doodle needs this". Put the ask near the end, before the address, and keep it easy (a thumbs up, an emoji, one word or a tag).
+Reply with the caption only: no title, no quotation marks, no notes.`;
+  async function aiDraft(){
+    const brief=($("#ed-brief")?.value||"").trim();
+    if(!brief){ toast("Type what the post is about first."); return; }
+    const date=$("#ed-date")?.value||"";
+    const themes=activeThemes(date||todayKey).map(t=>t.text);
+    const ta=$("#ed-text"); const keep={title:$("#ed-title").value,date,time:$("#ed-time").value,photo:$("#ed-photo").value,links:$("#ed-links").value,brief};
+    state.drafting=true; render(); restore(keep);
+    try{
+      const prompt=`${HOUSE_RULES}\n\nBrief: ${brief}${date?`\nPost date: ${fmtDate(date)}`:""}${themes.length?`\nThemes the business is focusing on right now (weave one in if it fits naturally): ${themes.join("; ")}`:""}`;
+      const r=await state.sample(prompt,{onText:({text})=>{ const t=$("#ed-text"); if(t) t.value=text; }, cache:false});
+      state.drafting=false; render(); restore(keep); const t=$("#ed-text"); if(t) t.value=(r.text||"").trim();
+    }catch(e){
+      state.drafting=false; render(); restore(keep);
+      toast(e&&e.code==="rate_limited"?"Claude is busy. Try again in a minute.":e&&e.code==="not_granted"?"Allow Claude to write for this page, then try again.":"Couldn't write it this time. Try again.");
+    }
+  }
+  function restore(k){ const s=(id,v)=>{ const el=$(id); if(el&&v!=null) el.value=v; };
+    s("#ed-title",k.title); s("#ed-date",k.date); s("#ed-time",k.time); s("#ed-photo",k.photo); s("#ed-links",k.links); s("#ed-brief",k.brief); }
+
+  /* ---------- Metricool ---------- */
+  function offsetFor(k,h){ const [y,m,d]=k.split("-").map(Number); const o=-new Date(y,m-1,d,h||12).getTimezoneOffset();
+    const s=o>=0?"+":"-"; const a=Math.abs(o); return s+String(Math.floor(a/60)).padStart(2,"0")+":"+String(a%60).padStart(2,"0"); }
+  function isoDow(k){ const [y,m,d]=k.split("-").map(Number); const g=new Date(y,m-1,d).getDay(); return g===0?7:g; }
+  function mcpMessage(e){
+    switch(e&&e.code){
+      case "needs_reauth": return "Metricool needs reconnecting in claude.ai Settings → Connectors.";
+      case "server_not_connected": case "selection_required": return "Metricool isn't connected to this Claude account. Add it in claude.ai Settings → Connectors.";
+      case "not_in_manifest": case "approval_required": return "This page needs permission to use Metricool. Allow it when asked, then try again.";
+      case "blocked_by_policy": return "Your Claude organisation blocks this Metricool action.";
+      case "server_unavailable": return "Metricool didn't answer. Check Metricool's planner before trying again, in case it went through.";
+      case "tool_error": { let m=String(e.message||""); try{ const j=JSON.parse(m); m=j.message||j.error||m; }catch(_){}
+        return m.slice(0,240) || "Metricool turned the post down."; }
+      default: return "Something went wrong talking to Metricool. Check the planner before trying again.";
+    }
+  }
+  async function hourCurve(net,k){
+    try{
+      const r=await state.mcp.callTool(SRV,"getBestTimeToPostByNetwork",{brandId:BRAND,fromDate:`${k}T00:00:00${offsetFor(k,1)}`,toDate:`${k}T23:59:59${offsetFor(k,23)}`,timezone:TZ,socialNetwork:net});
+      const days=(r.payload&&r.payload.data)||[]; const day=days.find(d=>d.dayOfWeek===isoDow(k))||days[0];
+      const m={}; (day&&day.bestTimesByHour||[]).forEach(h=>{ if(h.hourOfDay>=8&&h.hourOfDay<=20) m[h.hourOfDay]=Number(h.value)||0; });
+      const max=Math.max(0,...Object.values(m)); if(!max) return null;
+      Object.keys(m).forEach(h=>m[h]/=max); return m;
+    }catch(e){ return null; }
+  }
+  /* Facebook's figures are broad audience data; Instagram's come from their own followers, so Instagram counts for more when the post goes there. */
+  async function bestHour(k, fallback, networks){
+    const nw=networks||["facebook"];
+    const [fb,ig]=await Promise.all([nw.includes("facebook")?hourCurve("facebook",k):null, nw.includes("instagram")?hourCurve("instagram",k):null]);
+    if(!fb&&!ig) return fallback;
+    let best=null, bestV=-1; const now=new Date().getHours();
+    for(let h=8;h<=20;h++){
+      if(k===todayKey&&h<now+1) continue;
+      const v=fb&&ig?0.4*(fb[h]||0)+0.6*(ig[h]||0):(fb||ig)[h]||0;
+      if(v>bestV){ bestV=v; best=h; }
+    }
+    return best==null?fallback:String(best).padStart(2,"0")+":00";
+  }
+  function toDirect(u){
+    const m=String(u).match(/drive\.google\.com\/(?:file\/d\/|open\?id=|uc\?(?:export=\w+&)?id=)([A-Za-z0-9_-]{10,})/);
+    return m ? "https://drive.google.com/uc?export=download&id="+m[1] : u;
+  }
+  function buildInfo(p, time, networks, draft){
+    const info={autoPublish:true,draft:!!draft,descendants:[],firstCommentText:"",hasNotReadNotes:false,
+      media:(p.photoLinks||[]).map(toDirect),mediaAltText:[],
+      providers:networks.map(n=>({network:n})),publicationDate:{dateTime:`${p.date}T${time}:00`,timezone:TZ},
+      shortener:false,smartLinkData:{ids:[]},text:p.text||""};
+    if(networks.includes("facebook")) info.facebookData={type:"POST"};
+    const ids=postFileIds(p); const vid=(p.photoLinks||[]).length===1&&ids.length===1&&isVideoId(ids[0]);
+    if(networks.includes("instagram")) info.instagramData=vid?{type:"REEL",showReelOnFeed:true,isAiGenerated:!!p.aiGenerated}:{type:"POST",isAiGenerated:!!p.aiGenerated};
+    return info;
+  }
+  async function schedule(p){
+    const id=p._id;
+    let networks=nets(p).slice(); let note="";
+    if(networks.includes("instagram") && !(p.photoLinks||[]).length){
+      networks=networks.filter(n=>n!=="instagram"); note="Booked for Facebook only. Instagram was skipped because there's no photo link.";
+    }
+    if(!networks.length){ await write(()=>docRef("posts",id).update({scheduleError:"Instagram needs a photo link. Add one, then try again."})); return; }
+    state.busy.set(id,"Finding the best time…"); render();
+    let time = p.autoTime===false ? (p.time||"10:00") : await bestHour(p.date, p.time||"10:00", networks);
+    if(p.date===todayKey){ const [hh,mm]=time.split(":").map(Number); const n=new Date(); if(hh*60+mm <= n.getHours()*60+n.getMinutes()+10){
+      state.busy.delete(id); await write(()=>docRef("posts",id).update({scheduleError:"That time today has already passed. Edit the time or date, then try again."})); render(); return; } }
+    state.busy.set(id,"Booking into Metricool…"); render();
+    const info=buildInfo(p,time,networks,false);
+    try{
+      let r;
+      if(p.metricoolId && p.metricoolUuid){
+        r=await state.mcp.callTool(SRV,"updateScheduledPost",{id:String(p.metricoolId),uuid:String(p.metricoolUuid),blogId:BRAND,info:JSON.stringify(info)},{cache:false});
+      } else {
+        r=await state.mcp.callTool(SRV,"createScheduledPost",{blogId:BRAND,date:`${p.date}T${time}:00${offsetFor(p.date,Number(time.slice(0,2)))}`,info:JSON.stringify(info)},{cache:false});
+      }
+      const d=(r.payload&&(r.payload.data||r.payload))||{};
+      state.busy.delete(id);
+      await write(()=>docRef("posts",id).update({status:"scheduled",time,scheduledNetworks:networks,scheduleError:"",scheduleNote:note,
+        metricoolId:d.id!=null?String(d.id):(p.metricoolId||""), metricoolUuid:d.uuid!=null?String(d.uuid):(p.metricoolUuid||""),
+        metricoolUrl:d.plannerUrl||p.metricoolUrl||""}), `Booked for ${fmtTime(time)} on ${fmtDate(p.date)}`);
+    }catch(e){
+      state.busy.delete(id);
+      await write(()=>docRef("posts",id).update({status:"approved",scheduleError:mcpMessage(e)}));
+    }
+    render();
+  }
+  async function unschedule(p){
+    const id=p._id; state.busy.set(id,"Stopping it in Metricool…"); render();
+    try{
+      const r=await state.mcp.callTool(SRV,"updateScheduledPost",{id:String(p.metricoolId),uuid:String(p.metricoolUuid),blogId:BRAND,info:JSON.stringify(buildInfo(p,p.time||"10:00",p.scheduledNetworks||nets(p),true))},{cache:false});
+      const d=(r.payload&&(r.payload.data||r.payload))||{};
+      state.busy.delete(id);
+      await write(()=>docRef("posts",id).update({status:"draft",scheduleNote:"",metricoolId:d.id!=null?String(d.id):p.metricoolId}),"Stopped. It's back to a draft.");
+    }catch(e){ state.busy.delete(id); toast(mcpMessage(e)); }
+    render();
+  }
+
+  /* ---------- events ---------- */
+  /* Keep "Earlier posts" open across re-renders, so buttons inside it (e.g. Share to groups) visibly work. */
+  document.addEventListener("toggle",ev=>{ if(ev.target&&ev.target.id==="pastBox") state.pastOpen=ev.target.open; },true);
+  document.addEventListener("click",async ev=>{
+    const per=ev.target.closest("[data-period]"); if(per){ state.period=Number(per.dataset.period); render(); return; }
+    const tab=ev.target.closest(".tab"); if(tab){ state.tab=tab.dataset.tab; state.selDay=null; render(); return; }
+    const day=ev.target.closest("[data-day]");
+    if(day){ const k=day.dataset.day; state.selDay = state.selDay===k?null:k; const [y,m]=k.split("-").map(Number); state.year=y; state.month=m-1; state.tab="plan"; render(); return; }
+    const b=ev.target.closest("[data-act]"); if(!b) return;
+    const act=b.dataset.act, id=b.dataset.id; const p=state.posts.find(x=>x._id===id);
+    switch(act){
+      case "toggle": state.open.has(id)?state.open.delete(id):state.open.add(id); render(); break;
+      case "clearday": state.selDay=null; render(); break;
+      case "approve":
+        if(!p) return;
+        if(reelBusy(p)){ toast("Wait for the new video first. It's being remade."); return; }
+        if(needsConsent(p)&&!p.ownerOk){ toast("Tick that the dog's owner is happy first."); return; }
+        if(!p.date){ toast("Give the post a date first (Edit)."); return; }
+        if(p.date<todayKey){ toast("That date has passed. Edit it to a new date first."); return; }
+        await write(()=>docRef("posts",id).update({status:"approved",changeNote:"",scheduleError:"",approvedAt:new Date().toISOString(),approvedBy:state.uid||""}), state.mcp?null:"Approved");
+        if(state.mcp) await schedule({...p,status:"approved"});
+        setTimeout(()=>{ const q=state.posts.find(x=>x._id===id); if(!q||q.status==="approved"&&q.scheduleError) return;
+          toast(q.status==="scheduled"?`Booked for ${fmtTime(q.time)}, ${fmtDate(q.date)}`:"Approved", async()=>{
+            const cur=state.posts.find(x=>x._id===id)||q;
+            if(cur.status==="scheduled"&&cur.metricoolId&&state.mcp) await unschedule(cur);
+            else await write(()=>docRef("posts",id).update({status:"draft",scheduleError:""}),"Back to draft"); }); },400);
+        break;
+      case "schedule": if(p) await schedule(p); break;
+      case "unschedule":
+        if(b.dataset.confirm!=="1"){ b.dataset.confirm="1"; b.textContent="Tap again to stop it"; setTimeout(()=>{ if(b.isConnected){b.dataset.confirm="";b.textContent="Stop it going out";} },3500); return; }
+        if(p) await unschedule(p); break;
+      case "unapprove": await write(()=>docRef("posts",id).update({status:"draft",scheduleError:""}),"Moved back to draft"); break;
+      case "undo": { const fn=toast._undo; toast._undo=null; $("#toast").hidden=true; if(fn) await fn(); break; }
+      case "go": state.tab=b.dataset.tab; state.selDay=null; render(); window.scrollTo({top:0}); if(b.dataset.review==="1"){ state.review={on:true,idx:0}; render(); } break;
+      case "openmusic": window.open("https://drive.google.com/drive/folders/"+MUSIC_FOLDER,"_blank","noopener"); break;
+      case "autopick": if(p){ const q={...p}; delete q.autoPick; await autoPick(q,false); } break;
+      case "autopickall": { let n=0; for(const q of sorted().filter(x=>isUpcoming(x)&&needsPhoto(x)&&!x.reel)){ if(await autoPick(q,true)) n++; } toast(n?`Chose photos for ${n} post${n===1?"":"s"}. Check they fit.`:"No good matches found in Drive."); break; }
+      case "gofresh": { state.tab="plan"; state.selDay=null; render(); const el=$("#fresh"); if(el) el.scrollIntoView({behavior:"smooth",block:"start"}); break; }
+      case "freshwrite": freshWrite(b.dataset.f); break;
+      case "freshskip": { const fid=b.dataset.f; const cur=[...(state.dismissed||new Set())];
+        state.dismissed=new Set([...cur,fid]); render();
+        await write(()=>state.db.doc("meta/drive").set({ignored:[...new Set([...cur,fid])].slice(-300)}),null);
+        toast("Ignored. Claude can still use it in posts.",async()=>{ state.dismissed.delete(fid); render(); await write(()=>state.db.doc("meta/drive").set({ignored:[...state.dismissed]}),null); }); break; }
+      case "jump": { state.tab="plan"; state.selDay=null; if(b.dataset.share==="1") state.sharing.add(id); if(p&&!isUpcoming(p)) state.pastOpen=true; render();
+        const el=$("#post-"+id); if(el){ el.scrollIntoView({behavior:"smooth",block:"start"}); el.classList.add("flash"); setTimeout(()=>el.classList.remove("flash"),1600); } break; }
+      case "rename": state.renaming=b.dataset.f; render(); setTimeout(()=>{ const i=$("#rn-input"); if(i){ i.focus(); i.select(); } },0); break;
+      case "renamecancel": state.renaming=null; render(); break;
+      case "renamesave": await renameFile(b.dataset.f); break;
+      case "suggest": suggestFor(b.dataset.f); break;
+      case "suggestall": suggestAll(); break;
+      case "suggeststop": state.suggesting=false; render(); break;
+      case "saveallsugg": saveAllSugg(); break;
+      case "libfilter": state.libAll=!state.libAll; render(); break;
+      case "preview": state.previewing.has(id)?state.previewing.delete(id):state.previewing.add(id); render(); break;
+      case "tweak": if(p) tweak(p,b.dataset.kind); break;
+      case "tweakdiscard": state.tweak=null; render(); break;
+      case "tweakuse": { const v=($("#tw-"+id)?.value||"").trim(); if(!v||!p) return; state.tweak=null;
+        await write(()=>docRef("posts",id).update({text:v,...(p.status==="needs_changes"?{status:"draft",changeNote:""}:{})}),"Caption updated"); render(); break; }
+      case "reviewstart": state.review={on:true,idx:0}; render(); window.scrollTo({top:0}); break;
+      case "reviewnext": state.review.idx++; render(); window.scrollTo({top:0}); break;
+      case "reviewprev": state.review.idx=Math.max(0,state.review.idx-1); render(); break;
+      case "reviewexit": state.review={on:false,idx:0}; render(); break;
+      case "pick": state.picking = state.picking===id?null:id; state.pickQuery=""; render(); loadDrive(false); break;
+      case "pickclose": state.picking=null; render(); break;
+      case "pickreload": loadDrive(true); break;
+      case "pickfile": {
+        const f=state.drive.files.find(x=>x.id===b.dataset.f); if(!p||!f) return;
+        state.picking=null;
+        const ai=/(^|›\s*)AI Models/i.test(f.folder)||/^AI\b/i.test(f.name);
+        await write(()=>docRef("posts",id).update({photoLinks:[...(p.photoLinks||[]),f.url],driveFileIds:[...new Set([...(p.driveFileIds||[]),f.id])],...(ai?{aiGenerated:true}:{}),...(f.kind==="video"?{hasVideo:true}:{})}),"Photo added: "+f.name+(ai?" (will be labelled as AI on Instagram)":""));
+        break; }
+      case "addlink": {
+        const inp=$("#lnk-"+id); const v=(inp?.value||"").trim();
+        if(!/^https:\/\/\S+$/.test(v)){ toast("Paste a full link starting with https://"); return; }
+        if(!p) break;
+        { const did=driveId(v); const f=did&&state.drive.files.find(x=>x.id===did);
+          if(did&&(p.photoLinks||[]).some(u=>driveId(u)===did)){ toast("That photo is already on this post."); break; }
+          const ai=f&&(/(^|›\s*)AI Models/i.test(f.folder)||/^AI\b/i.test(f.name));
+          const url=did?`https://drive.google.com/file/d/${did}/view?usp=drivesdk`:v;
+          state.picking=null;
+          await write(()=>docRef("posts",id).update({photoLinks:[...(p.photoLinks||[]),url],...(did?{driveFileIds:[...new Set([...(p.driveFileIds||[]),did])]}:{}),...(ai?{aiGenerated:true}:{})}),f?"Photo added: "+f.name:"Photo added"); }
+        break; }
+      case "rmlink": if(p){ const i=Number(b.dataset.i); const links=(p.photoLinks||[]).filter((_,j)=>j!==i);
+        const keep=new Set(links.map(driveId).filter(Boolean));
+        await write(()=>docRef("posts",id).update({photoLinks:links,driveFileIds:(p.driveFileIds||[]).filter(x=>keep.has(x))}),"Photo removed"); } break;
+      case "change": state.changing=id; state.editing=null; render(); setTimeout(()=>{const t=$("#chg-"+id); t&&t.focus()},0); break;
+      case "reelify": state.reelifying=state.reelifying===id?null:id; render(); setTimeout(()=>$("#rf-"+id)?.focus(),0); break;
+      case "reelifycancel": state.reelifying=null; render(); break;
+      case "reelifysend": if(p){
+        const extra=($("#rf-"+id)?.value||"").trim();
+        const ids=postFileIds(p); const names=ids.map(x=>{ const f=state.drive.files.find(y=>y.id===x); return f?`${f.name} (Drive id ${x})`:`Drive id ${x}`; });
+        const note=`Turn this photo post into a reel: "${p.title||"post"}". Build it around its current photo${ids.length>1?"s":""}: ${names.join("; ")}. Add 2–5 related named photos from Drive that fit the same subject. Keep the caption as it is.${extra?` Owner's request: ${extra}`:""}`.slice(0,1500);
+        state.reelifying=null;
+        await write(()=>docRef("posts",id).update({hasVideo:true,prevPhotoLinks:p.photoLinks||[],prevDriveFileIds:p.driveFileIds||[],status:"draft",reelRequest:{status:"pending",kind:"new",note,ask:extra||"Make it a reel",at:new Date().toISOString()}}));
+        const ok=await fireReel(id);
+        toast(ok?"Claude is making the reel now. It usually takes 5–10 minutes.":"Saved. Claude will make the reel at the next check.");
+      } break;
+      case "reelchange": state.reelChanging=state.reelChanging===id?null:id; render(); setTimeout(()=>$("#rc-"+id)?.focus(),0); break;
+      case "reelcancel": state.reelChanging=null; render(); break;
+      case "reelchip": { const ta=$("#rc-"+id); if(ta){ const t=REEL_CHIPS[+b.dataset.i][1]; ta.value=(ta.value.trim()?ta.value.trim()+" ":"")+t; ta.focus(); if(t.includes("…")){ const i=ta.value.indexOf("…"); ta.setSelectionRange(i,i+1); } } break; }
+      case "reelsend": { const note=($("#rc-"+id)?.value||"").trim(); if(!note){ toast("Say what should change first."); return; } if(p) await requestReel(p,note); break; }
+      case "reelretry": if(p) await requestReel(p,(p.reelRequest&&p.reelRequest.note)||"Try again"); break;
+      case "reelkick": { const ok=await fireReel(id); toast(ok?"Nudged. Claude should start in a minute or two.":"Couldn't reach Claude just now. It will pick it up at the next check."); break; }
+      case "sendchange": { const note=($("#chg-"+id)?.value||"").trim(); if(!note){ toast("Say what should change first."); return; }
+        state.changing=null;
+        if(p&&(p.reel||(p.hasVideo&&VIDEO_ASK.test(note)))){ await requestReel(p,note); break; }
+        await write(()=>docRef("posts",id).update({status:"needs_changes",changeNote:note}),null); render();
+        if(p&&state.sample) await applyChange({...p,changeNote:note},note); else toast("Saved your notes");
+        break; }
+      case "retrychange": if(p&&p.changeNote){ if(p.hasVideo&&VIDEO_ASK.test(p.changeNote)){ await write(()=>docRef("posts",id).update({changeNote:""}),null); await requestReel(p,p.changeNote); } else await applyChange(p,p.changeNote); } break;
+      case "edit": state.editing=id; state.changing=null; state.creating=null; render(); break;
+      case "cancel": state.editing=null; state.changing=null; state.creating=null; render(); break;
+      case "del":
+        if(b.dataset.confirm!=="1"){ b.dataset.confirm="1"; b.textContent="Tap again to delete"; setTimeout(()=>{ if(b.isConnected){b.dataset.confirm="";b.textContent="Delete";} },3500); return; }
+        { const copy={...p}; delete copy._id;
+          await write(()=>docRef("posts",id).delete());
+          toast("Post deleted",async()=>{ await write(()=>docRef("posts",id).set(copy),"Post restored"); }); }
+        break;
+      case "rmphoto": if(p){ const asset=b.dataset.asset; await write(()=>docRef("posts",id).update({photos:(p.photos||[]).filter(x=>x!==asset)}),"Photo removed"); } break;
+      case "save": {
+        const text=$("#ed-text").value.trim(); if(!text){ toast("The post needs some text."); return; }
+        const nets=[]; if($("#ed-fb").checked) nets.push("facebook"); if($("#ed-ig").checked) nets.push("instagram");
+        if(!nets.length){ toast("Pick Facebook, Instagram or both."); return; }
+        const links=$("#ed-links").value.split(/\s+/).map(s=>s.trim()).filter(s=>/^https:\/\/\S+$/.test(s)).slice(0,10);
+        const data={title:$("#ed-title").value.trim(), text, date:$("#ed-date").value, time:$("#ed-time").value||"10:00", networks:nets, photoNote:$("#ed-photo").value.trim(), photoLinks:links, autoTime:$("#ed-auto").checked, clientDog:$("#ed-client").checked};
+        if(id==="__new"){
+          const fromIdea=state.creating&&state.creating.fromIdea;
+          state.creating=null;
+          await write(async()=>{ await state.db.collection("posts").add({...data,status:"draft",changeNote:"",createdAt:new Date().toISOString()});
+            if(fromIdea) await docRef("ideas",fromIdea).update({used:true}); },"Post added as a draft");
+        } else {
+          state.editing=null;
+          const extra = p && p.status==="needs_changes" ? {status:"draft"} : {};
+          await write(()=>docRef("posts",id).update({...data,...extra}),"Saved");
+        }
+        render(); break; }
+      case "ideapost": { const i=state.ideas.find(x=>x._id===id); state.tab="plan"; state.selDay=null; state.editing=null;
+        state.creating={_id:"__new",title:i?i.text.slice(0,80):"",text:"",date:"",time:"10:00",networks:["facebook","instagram"],photoNote:"",fromIdea:id}; render(); window.scrollTo({top:0}); break; }
+      case "ideadel": await write(()=>docRef("ideas",id).delete(),"Idea removed"); break;
+      case "themedel": await write(()=>docRef("themes",id).delete(),"Theme removed"); break;
+      case "groupdel":
+        if(b.dataset.confirm!=="1"){ b.dataset.confirm="1"; b.textContent="Tap again to remove"; setTimeout(()=>{ if(b.isConnected){b.dataset.confirm="";b.textContent="Remove";} },3500); return; }
+        await write(()=>docRef("groups",id).delete(),"Group removed"); break;
+      case "copygroup": {
+        const g=state.groups.find(x=>x._id===b.dataset.g); const base=(p&&p.text)||"";
+        const text=g&&g.footer&&!base.includes(g.footer.trim())?base.trim()+"\n\n"+g.footer.trim():base;
+        const ta=$("#cap-"+id);
+        const fallback=()=>{ if(ta){ ta.value=text; ta.hidden=false; ta.focus(); ta.select(); } toast("Select all and copy the caption below."); };
+        try{ navigator.clipboard.writeText(text).then(()=>toast("Copied with "+(g?g.name:"group")+"'s extras."),fallback); }catch(e){ fallback(); }
+        ev.preventDefault(); break; }
+      case "statsrefresh": loadStats(true); break;
+      case "wapreview": waPreview(); break;
+      case "aitoggle": if(p) await write(()=>docRef("posts",id).update({aiGenerated:!p.aiGenerated}),p.aiGenerated?"AI label turned off":"AI label turned on"); break;
+      case "sharetoggle": state.sharing.has(id)?state.sharing.delete(id):state.sharing.add(id); render(); break;
+      case "copycap": {
+        const text=p?p.text||"":""; const ta=$("#cap-"+id);
+        const fallback=()=>{ if(ta){ ta.hidden=false; ta.focus(); ta.select(); } toast("Select all and copy the caption below."); };
+        try{ navigator.clipboard.writeText(text).then(()=>toast("Caption copied. Paste it into the group."),fallback); }catch(e){ fallback(); }
+        break; }
+      case "aidraft": await aiDraft(); break;
+    }
+  });
+  $("#newBtn").addEventListener("click",()=>{ state.tab="plan"; state.selDay=null; state.editing=null; state.creating={_id:"__new",title:"",text:"",date:"",time:"10:00",networks:["facebook","instagram"],photoNote:""}; render(); setTimeout(()=>$("#ed-text")?.focus(),0); });
+  $("#prevM").addEventListener("click",()=>{ state.month--; if(state.month<0){state.month=11;state.year--} state.selDay=null; render(); });
+  $("#nextM").addEventListener("click",()=>{ state.month++; if(state.month>11){state.month=0;state.year++} state.selDay=null; render(); });
+  document.addEventListener("keydown",ev=>{ if(ev.target.id==="rn-input"){ if(ev.key==="Enter"){ ev.preventDefault(); const b=document.querySelector('[data-act="renamesave"]'); if(b) b.click(); } else if(ev.key==="Escape"){ state.renaming=null; render(); } } });
+  document.addEventListener("input",ev=>{ if(ev.target.id!=="ed-text") return;
+    const c=$("#ed-counts"); if(c) c.textContent=countsText(ev.target.value);
+    const nets2=[]; if($("#ed-fb")?.checked) nets2.push("facebook"); if($("#ed-ig")?.checked) nets2.push("instagram");
+    const w=checksFor(ev.target.value,nets2); const box=$("#ed-checks"); if(box) box.innerHTML=w.length?`<div class="warns">${w.map(x=>`<span>⚠ ${esc(x)}</span>`).join("")}</div>`:""; });
+  document.addEventListener("change",async ev=>{ const inp=ev.target.closest("[data-upload]"); if(!inp||!window.__sm) return;
+    const id=inp.dataset.upload; const files=[...inp.files]; inp.value=""; if(!files.length) return;
+    toast(files.length>1?`Uploading ${files.length} files…`:"Uploading…");
+    try{ const ups=[]; for(const f of files) ups.push(await window.__sm.upload(f));
+      const p=state.posts.find(x=>x._id===id); if(!p) return;
+      ups.forEach(u=>{ state.thumbs[u.id]=u.isVideo?{status:"video"}:undefined; });
+      state.picking=null;
+      await write(()=>docRef("posts",id).update({photoLinks:[...(p.photoLinks||[]),...ups.map(u=>u.url)],...(ups.some(u=>u.isVideo)?{hasVideo:true}:{})}),ups.length>1?`${ups.length} files added`:"Photo added");
+    }catch(e){ toast("Upload failed: "+(e.message||e)); } });
+  document.addEventListener("change",async ev=>{ const cb=ev.target.closest("[data-consent]"); if(!cb) return;
+    const id=cb.dataset.consent; await write(()=>docRef("posts",id).update({ownerOk:cb.checked}), cb.checked?"Thanks, noted":null); });
+  document.addEventListener("dragstart",ev=>{ const a=ev.target.closest&&ev.target.closest("[data-drag]"); if(!a) return; ev.dataTransfer.setData("text/plain",a.dataset.drag); ev.dataTransfer.effectAllowed="move"; });
+  document.addEventListener("dragover",ev=>{ const d=ev.target.closest&&ev.target.closest("[data-day]"); if(!d) return; ev.preventDefault(); document.querySelectorAll(".day.drop").forEach(x=>x!==d&&x.classList.remove("drop")); d.classList.add("drop"); });
+  document.addEventListener("dragleave",ev=>{ const d=ev.target.closest&&ev.target.closest("[data-day]"); if(d&&!d.contains(ev.relatedTarget)) d.classList.remove("drop"); });
+  document.addEventListener("drop",async ev=>{ const d=ev.target.closest&&ev.target.closest("[data-day]"); if(!d) return; ev.preventDefault(); d.classList.remove("drop");
+    const id=ev.dataTransfer.getData("text/plain"); const p=state.posts.find(x=>x._id===id); const k=d.dataset.day; if(!p||!k) return;
+    if(k<todayKey){ toast("You can't move a post into the past."); return; }
+    if(p.status==="scheduled"){ toast("This one's already booked. Tap “Stop it going out” first."); return; }
+    if(p.date===k) return;
+    await write(()=>docRef("posts",id).update({date:k}),"Moved to "+fmtDate(k)); });
+  document.addEventListener("input",ev=>{ if(ev.target.id!=="pickq") return; state.pickQuery=ev.target.value; const pos=ev.target.selectionStart; render(); const el=$("#pickq"); if(el){ el.focus(); try{el.setSelectionRange(pos,pos);}catch(e){} } });
+  document.addEventListener("change",async ev=>{ const cb=ev.target.closest("[data-share]"); if(!cb) return;
+    const pid=cb.dataset.share, gid=cb.dataset.g; const p=state.posts.find(x=>x._id===pid); if(!p) return;
+    const cur=new Set(p.sharedGroups||[]); cb.checked?cur.add(gid):cur.delete(gid);
+    await write(()=>docRef("posts",pid).update({sharedGroups:[...cur]}), cb.checked?"Ticked off":null);
+    const g=state.groups.find(x=>x._id===gid);
+    if(cb.checked && g) await write(()=>docRef("groups",gid).update({lastSharedAt:new Date().toISOString(),lastSharedPost:pid,prevSharedAt:g.lastSharedAt||""}));
+    else if(!cb.checked && g && g.lastSharedPost===pid) await write(()=>docRef("groups",gid).update({lastSharedAt:g.prevSharedAt||"",lastSharedPost:""}));
+    render(); });
+  $("#groupForm").addEventListener("submit",async ev=>{ ev.preventDefault(); const name=$("#groupName").value.trim(), url=$("#groupUrl").value.trim();
+    if(!name){ toast("Give the group a name."); return; }
+    if(!/^https:\/\/(www\.|m\.)?facebook\.com\/groups\/\S+/.test(url)){ toast("Paste the group's link, starting https://www.facebook.com/groups/"); return; }
+    const gap=Math.max(0,Math.min(60,parseInt($("#groupGap").value,10)||0));
+    const footer=$("#groupFooter").value.trim(), noShare=$("#groupNoShare").checked;
+    $("#groupName").value=""; $("#groupUrl").value=""; $("#groupGap").value=""; $("#groupFooter").value=""; $("#groupNoShare").checked=false;
+    await write(()=>state.db.collection("groups").add({name,url,gapDays:gap,footer,noShare,lastSharedAt:"",createdAt:new Date().toISOString()}),"Group added"); });
+  $("#themeForm").addEventListener("submit",async ev=>{ ev.preventDefault(); const v=$("#themeText").value.trim(); if(!v||!state.db) return;
+    const from=$("#themeFrom").value, to=$("#themeTo").value;
+    if(from&&to&&to<from){ toast("The end date is before the start date."); return; }
+    $("#themeText").value=""; $("#themeFrom").value=""; $("#themeTo").value="";
+    await write(()=>state.db.collection("themes").add({text:v,from,to,createdAt:new Date().toISOString()}),"Theme added"); });
+  $("#ideaForm").addEventListener("submit",async ev=>{ ev.preventDefault(); const v=$("#ideaInput").value.trim(); if(!v||!state.db) return;
+    $("#ideaInput").value=""; await write(()=>state.db.collection("ideas").add({text:v,used:false,createdAt:new Date().toISOString()}),"Idea added"); });
+
+  render();
+
+  /* ---------- connect ---------- */
+  (async()=>{
+    const db = window.claude ? await window.claude.use("db") : null;
+    if(!db){ state.loaded=true; state.canWrite=false; banner("Please sign in to see your posts."); render(); return; }
+    state.db=db;
+    const [user,mcp,sample] = await Promise.all([window.claude.use("user").catch(()=>null), window.claude.use("mcp").catch(()=>null), window.claude.use("sample").catch(()=>null)]);
+    state.mcp=mcp; state.sample=sample; state.driveOk=!!mcp; render();
+    if(mcp) setTimeout(()=>loadDrive(false),2500);
+    if(mcp) setTimeout(()=>loadStats(false),1500);
+    db.collection("themes").onSnapshot(snap=>{ state.themes=snap.docs.map(d=>({...d.data(),_id:d.id})); render(); },()=>{});
+    if(!mcp) db.doc("meta/drivefiles").onSnapshot(d=>{ if(!d.exists) return; const x=d.data()||{};
+      state.drive.files=(x.files||[]).map(f=>({...f,url:`https://drive.google.com/file/d/${f.id}/view?usp=drivesdk`}));
+      state.music={loaded:true,files:x.music||[]}; state.drive.loaded=true; state.driveOk=true; state.driveListAt=x.at||null;
+      state.drive.files.forEach(f=>{ if(f.kind==="video"&&!state.thumbs[f.id]) state.thumbs[f.id]={status:"video"}; }); render(); },()=>{});
+    db.doc("meta/drive").onSnapshot(d=>{ state.dismissed=new Set((d.exists&&d.data().ignored)||[]); render(); },()=>{});
+    db.collection("thumbs").onSnapshot(snap=>{ const got=[];
+      snap.docs.forEach(d=>{ const u=d.data()&&d.data().url; const cur=state.thumbs[d.id]; if(u&&!(cur&&cur.status==="ok")){ state.thumbs[d.id]={status:"ok",url:u}; got.push(d.id); } });
+      got.forEach(paintThumb); },()=>{});
+    db.doc("insights/latest").onSnapshot(d=>{ state.insights=d.exists?d.data():null; render(); },()=>{});
+    db.collection("groups").onSnapshot(snap=>{ state.groups=snap.docs.map(d=>({...d.data(),_id:d.id})); render(); },()=>{});
+    if(user){ try{ state.uid=await user.id(); }catch(e){} try{ const c=await user.can("data.write"); if(c===false){ state.canWrite=false; } else if(c===true){ state.writeChecked=true; } }catch(e){} }
+    let gotPosts=false, gotIdeas=false;
+    const timer=setTimeout(()=>{ if(!gotPosts) banner("Can't reach your posts yet. They'll appear when the connection comes back."); },10000);
+    const done=()=>{ if(gotPosts&&gotIdeas){ state.loaded=true; } };
+    db.collection("posts").onSnapshot(snap=>{
+      const prevReel={}; state.posts.forEach(q=>{ if(q.reelRequest) prevReel[q._id]=q.reelRequest.status; });
+      state.posts=snap.docs.map(d=>({...d.data(),_id:d.id}));
+      state.posts.forEach(q=>{ const was=prevReel[q._id], now=q.reelRequest&&q.reelRequest.status;
+        if((was==="pending"||was==="working")&&now==="done"){ toast(`🎬 New video ready: ${q.title||"your reel"}. Tap ▶ Watch the video.`); if(q.reelFileId){ state.thumbs[q.reelFileId]={status:"video"}; } } });
+      if(!snap.metadata.fromCache){ gotPosts=true; clearTimeout(timer); banner(""); }
+      if(snap.docs.length) gotPosts=true;
+      done(); if(!state.loaded&&gotPosts){state.loaded=true} render(); markGoneOut();
+    },err=>{ clearTimeout(timer); state.loaded=true; banner("Your posts couldn't be loaded. Try reopening the page."); render(); });
+    db.collection("ideas").onSnapshot(snap=>{ state.ideas=snap.docs.map(d=>({...d.data(),_id:d.id})); gotIdeas=true; done(); render(); },()=>{ gotIdeas=true; render(); });
+  })();
+})();
 </script>
-</body>
-</html>
+
+</body></html>

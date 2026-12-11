@@ -1,0 +1,254 @@
+/* Little Lighthouse Digital: runs the Social Hub outside Claude, on Supabase. */
+(function(){
+const SUPABASE_URL = "https://gviqqwnajwglygwrcwla.supabase.co";
+const SUPABASE_KEY = "sb_publishable_G0tIVFSShm88bctxOeFL1Q_p1xnbIrt";
+const sb = supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
+const LS = (()=>{ try{ return window.localStorage; }catch(e){ return null; } })();
+
+let readyResolve; const ready = new Promise(r => readyResolve = r);
+const ctx = { user:null, isAdmin:false, client:null, clients:[] };
+
+/* ---------- sign-in gate ---------- */
+const gate = document.createElement('div');
+gate.id = 'llGate';
+gate.innerHTML = `<style>
+#llGate{position:fixed;inset:0;z-index:100;background:#EDF1F4;display:flex;align-items:center;justify-content:center;padding:20px;font-family:"Nunito Sans",system-ui,sans-serif;color:#1E2328}
+#llGate .box{background:#fff;border:1px solid #D5DDE5;border-radius:16px;padding:26px;max-width:420px;width:100%}
+#llGate h2{font-family:"Bebas Neue",Impact,sans-serif;font-weight:400;font-size:34px;margin:6px 0 4px;letter-spacing:.02em}
+#llGate p{margin:0 0 14px;color:#5E6A76}
+#llGate input{width:100%;font:inherit;padding:11px 14px;border:1px solid #D5DDE5;border-radius:999px}
+#llGate button{margin-top:12px;font:inherit;font-weight:800;border:0;border-radius:999px;padding:11px 18px;background:#4E7294;color:#fff;cursor:pointer;width:100%}
+#llGate button[disabled]{opacity:.6}
+#llGate .brand{display:flex;gap:10px;align-items:center;font-weight:800;font-size:13px;color:#5E6A76}
+#llGate .msg{margin-top:12px;font-size:14px}
+#llGate .code{margin-top:10px;display:none}
+#llGate.hide{display:none}
+</style>
+<div class="box">
+  <div class="brand"><svg width="28" height="28" viewBox="0 0 40 40"><circle cx="20" cy="20" r="19" fill="#1f4a6b"/><path d="M16 33h8l-1.4-15h-5.2z" fill="#fff"/><rect x="15.5" y="13" width="9" height="5" rx="1" fill="#f2a93b"/><path d="M14.5 13h11l-5.5-5z" fill="#fff"/></svg>Little Lighthouse Digital</div>
+  <div id="llLoading"><p style="margin-top:14px">Loading…</p></div>
+  <div id="llLogin" style="display:none">
+    <h2>Your Social Hub</h2>
+    <p>Pop in your email and we'll send you a sign-in link. No password needed.</p>
+    <form id="llForm"><input type="email" id="llEmail" required placeholder="you@yourbusiness.co.uk" autocomplete="email"><button id="llSend">Email me a sign-in link</button></form>
+    <form id="llCodeForm" class="code"><p style="margin:14px 0 8px">Or type the code from the email:</p><input id="llCode" inputmode="numeric" autocomplete="one-time-code" placeholder="12345678"><button>Sign in with code</button></form>
+    <div class="msg" id="llMsg"></div>
+  </div>
+  <div id="llNo" style="display:none"><h2>No posts here yet</h2><p>You're signed in as <b id="llWho"></b>, but that email isn't linked to a business. Try another email, or let us know.</p><button id="llOut2">Sign out</button></div>
+</div>`;
+document.addEventListener('DOMContentLoaded', () => document.body.appendChild(gate));
+if (document.body) document.body.appendChild(gate);
+const g = id => gate.querySelector('#'+id);
+function gateShow(which){ ['llLoading','llLogin','llNo'].forEach(i => g(i).style.display = i===which ? '' : 'none'); gate.classList.remove('hide'); }
+
+g('llForm').addEventListener('submit', async e => {
+  e.preventDefault(); const email = g('llEmail').value.trim(); if (!email) return;
+  g('llSend').disabled = true;
+  const { error } = await sb.auth.signInWithOtp({ email, options:{ emailRedirectTo: location.origin + location.pathname } });
+  g('llSend').disabled = false;
+  g('llMsg').textContent = error ? error.message : '✉️ Link sent. Open the email and tap the link, or type the code below. Check your junk folder too.';
+  if (!error) g('llCodeForm').style.display = 'block';
+});
+g('llCodeForm').addEventListener('submit', async e => {
+  e.preventDefault();
+  const { error } = await sb.auth.verifyOtp({ email: g('llEmail').value.trim(), token: g('llCode').value.trim(), type: 'email' });
+  if (error) g('llMsg').textContent = error.message;
+});
+g('llOut2').onclick = () => sb.auth.signOut().then(()=>location.reload());
+
+let started = false;
+async function begin(session){
+  if (started || !session) return; started = true;
+  ctx.user = session.user;
+  if (location.hash || /[?&](code|token)/.test(location.search)) history.replaceState(null, '', location.pathname);
+  const [a, c] = await Promise.all([ sb.rpc('sm_is_admin'), sb.from('sm_clients').select('id,name,slug,metricool_blog_id').order('name') ]);
+  ctx.isAdmin = a.data === true; ctx.clients = c.data || [];
+  if (!ctx.clients.length){ g('llWho').textContent = ctx.user.email; gateShow('llNo'); return; }
+  const want = new URLSearchParams(location.search).get('c') || (LS && LS.getItem('llClient'));
+  ctx.client = ctx.clients.find(x => x.slug===want || x.id===want) || ctx.clients[0];
+  try{ LS && LS.setItem('llClient', ctx.client.slug); }catch(e){}
+  await store.init();
+  if (ctx.isAdmin) fetch('seed-thumbs.json').then(r => r.ok ? r.json() : {}).then(async m => { for (const [id, url] of Object.entries(m||{})) if (!store.docs.has('thumbs/'+id)) await store.write('thumbs/'+id, { url, createdAt: new Date().toISOString() }).catch(()=>{}); }).catch(()=>{});
+  gate.classList.add('hide');
+  addBar();
+  readyResolve();
+}
+(async () => {
+  sb.auth.onAuthStateChange((ev, s) => { if (ev === 'SIGNED_IN') begin(s); if (ev === 'SIGNED_OUT') location.reload(); });
+  const { data:{ session } } = await sb.auth.getSession();
+  if (session) begin(session); else gateShow('llLogin');
+})();
+
+/* small bar: who's signed in, switch client (admin), sign out */
+function addBar(){
+  const bar = document.createElement('div');
+  bar.style.cssText = 'max-width:1120px;margin:0 auto 10px;display:flex;gap:10px;align-items:center;justify-content:flex-end;font-size:12.5px;color:var(--muted,#5E6A76);flex-wrap:wrap';
+  const sel = ctx.clients.length > 1 ? `<select id="llClientSel" style="font:inherit;border:1px solid var(--line,#D5DDE5);border-radius:999px;padding:3px 10px;background:var(--surface,#fff);color:inherit">${ctx.clients.map(c=>`<option value="${c.slug}" ${c.id===ctx.client.id?'selected':''}>${c.name.replace(/</g,'&lt;')}</option>`).join('')}</select>` : '';
+  bar.innerHTML = `${sel}<span>${ctx.user.email.replace(/</g,'&lt;')}${ctx.isAdmin?' · admin':''}</span><button id="llOut" style="font:inherit;font-weight:700;border:1px solid var(--line,#D5DDE5);background:var(--surface,#fff);color:inherit;border-radius:999px;padding:3px 10px;cursor:pointer">Sign out</button>`;
+  document.body.insertBefore(bar, document.body.firstChild);
+  bar.querySelector('#llOut').onclick = () => sb.auth.signOut();
+  const s = bar.querySelector('#llClientSel'); if (s) s.onchange = () => { try{ LS && LS.setItem('llClient', s.value); }catch(e){} location.reload(); };
+}
+
+/* ---------- document store on Supabase (same shape as the hub's db) ---------- */
+const store = {
+  docs: new Map(),            // path -> data
+  docSubs: new Map(),         // path -> Set(cb)
+  collSubs: new Map(),        // coll -> Set(cb)
+  async init(){
+    let from = 0; const page = 500;
+    for(;;){
+      const { data, error } = await sb.from('sm_docs').select('path,data').eq('client_id', ctx.client.id).range(from, from+page-1);
+      if (error) throw error;
+      data.forEach(r => this.docs.set(r.path, r.data));
+      if (data.length < page) break; from += page;
+    }
+    sb.channel('docs-'+ctx.client.id)
+      .on('postgres_changes', { event:'*', schema:'public', table:'sm_docs', filter:'client_id=eq.'+ctx.client.id }, ev => {
+        const row = ev.new && ev.new.path ? ev.new : null;
+        const path = row ? row.path : (ev.old && ev.old.path);
+        if (!path) return;
+        if (ev.eventType === 'DELETE') this.docs.delete(path);
+        else if (row && row.data) this.docs.set(path, row.data);
+        else { this.refetch(path); return; }
+        this.notify(path);
+      })
+      .subscribe();
+    document.addEventListener('visibilitychange', () => { if (!document.hidden) this.resync(); });
+  },
+  async refetch(path){
+    const { data } = await sb.from('sm_docs').select('data').eq('client_id', ctx.client.id).eq('path', path).maybeSingle();
+    if (data) this.docs.set(path, data.data); else this.docs.delete(path);
+    this.notify(path);
+  },
+  async resync(){
+    const fresh = new Map(); let from = 0;
+    for(;;){ const { data, error } = await sb.from('sm_docs').select('path,data').eq('client_id', ctx.client.id).range(from, from+499); if (error) return; data.forEach(r=>fresh.set(r.path, r.data)); if (data.length < 500) break; from += 500; }
+    const changed = new Set([...this.docs.keys(), ...fresh.keys()].filter(p => JSON.stringify(this.docs.get(p)) !== JSON.stringify(fresh.get(p))));
+    this.docs = fresh; changed.forEach(p => this.notify(p));
+  },
+  notify(path){
+    const coll = path.split('/')[0];
+    (this.docSubs.get(path) || []).forEach(cb => { try{ cb(this.docSnap(path)); }catch(e){ console.error(e); } });
+    (this.collSubs.get(coll) || []).forEach(cb => { try{ cb(this.collSnap(coll)); }catch(e){ console.error(e); } });
+  },
+  docSnap(path){ const d = this.docs.get(path); const id = path.split('/').slice(1).join('/'); return { id, exists: d !== undefined, data: () => d === undefined ? undefined : structuredClone(d), metadata:{fromCache:false} }; },
+  collSnap(coll){
+    const docs = [...this.docs.entries()].filter(([p]) => p.split('/')[0] === coll).map(([p]) => this.docSnap(p));
+    return { docs, size: docs.length, empty: !docs.length, metadata:{fromCache:false} };
+  },
+  async write(path, data){
+    const prev = this.docs.get(path);
+    this.docs.set(path, data); this.notify(path);
+    const { error } = await sb.from('sm_docs').upsert({ client_id: ctx.client.id, path, data }, { onConflict:'client_id,path' });
+    if (error){ if (prev === undefined) this.docs.delete(path); else this.docs.set(path, prev); this.notify(path); throw Object.assign(new Error(error.message), { code:'write_failed' }); }
+  },
+  async remove(path){
+    const prev = this.docs.get(path);
+    this.docs.delete(path); this.notify(path);
+    const { error } = await sb.from('sm_docs').delete().eq('client_id', ctx.client.id).eq('path', path);
+    if (error){ if (prev !== undefined) this.docs.set(path, prev); this.notify(path); throw Object.assign(new Error(error.message), { code:'write_failed' }); }
+  }
+};
+const clean = v => JSON.parse(JSON.stringify(v === undefined ? null : v));
+function applyPatch(base, patch){
+  const out = structuredClone(base || {});
+  for (const [k, v] of Object.entries(patch || {})){
+    if (k.includes('.')){ const ks = k.split('.'); let o = out; ks.slice(0,-1).forEach(x => { if (typeof o[x] !== 'object' || o[x] === null) o[x] = {}; o = o[x]; }); if (v === undefined) delete o[ks.at(-1)]; else o[ks.at(-1)] = clean(v); }
+    else if (v === undefined) delete out[k];
+    else out[k] = clean(v);
+  }
+  return out;
+}
+function docRef(path){
+  const id = path.split('/').slice(1).join('/');
+  return {
+    id, path,
+    async get(){ return store.docSnap(path); },
+    async set(data, opts){ const d = opts && opts.merge ? applyPatch(store.docs.get(path), data) : clean(data); await store.write(path, d); },
+    async update(patch){ if (!store.docs.has(path)) throw Object.assign(new Error('Not found'), { code:'not_found' }); await store.write(path, applyPatch(store.docs.get(path), patch)); },
+    async delete(){ await store.remove(path); },
+    onSnapshot(cb, err){ if (!store.docSubs.has(path)) store.docSubs.set(path, new Set()); store.docSubs.get(path).add(cb); setTimeout(() => cb(store.docSnap(path)), 0); return () => store.docSubs.get(path).delete(cb); }
+  };
+}
+function collRef(coll){
+  return {
+    id: coll,
+    doc(id){ return docRef(coll + '/' + (id || newId())); },
+    async add(data){ const id = newId(); await store.write(coll+'/'+id, clean(data)); return docRef(coll+'/'+id); },
+    async get(){ return store.collSnap(coll); },
+    onSnapshot(cb, err){ if (!store.collSubs.has(coll)) store.collSubs.set(coll, new Set()); store.collSubs.get(coll).add(cb); setTimeout(() => cb(store.collSnap(coll)), 0); return () => store.collSubs.get(coll).delete(cb); }
+  };
+}
+const newId = () => Date.now().toString(36) + Math.random().toString(36).slice(2, 10);
+const db = Object.freeze({
+  doc(path){ return docRef(path); },
+  collection(path){ return collRef(path); }
+});
+
+/* ---------- AI (instead of Claude's sample) ---------- */
+async function blobToB64(b){ const buf = new Uint8Array(await b.arrayBuffer()); let s = ''; for (let i = 0; i < buf.length; i += 0x8000) s += String.fromCharCode.apply(null, buf.subarray(i, i+0x8000)); return { media_type: b.type || 'image/jpeg', data: btoa(s) }; }
+async function sample(input, opts={}){
+  const images = opts.images ? await Promise.all(opts.images.map(blobToB64)) : [];
+  const { data, error } = await sb.functions.invoke('sm-ai', { body: { input, images, quick: opts.modelTier === 'quick' } });
+  if (error){
+    let msg = 'AI is unavailable right now', code = 'ai_error';
+    try{ const j = await error.context.json(); msg = j.error || msg; code = j.code || code; }catch(e){}
+    throw { code, message: msg };
+  }
+  if (opts.onText) try{ opts.onText({ text: data.text, delta: data.text }); }catch(e){}
+  return { text: data.text, truncated: !!data.truncated };
+}
+sample.json = async (input, opts={}) => { const r = await sample(input, opts); const t = r.text.replace(/^```(?:json)?\s*|\s*```\s*$/g, '').trim(); const m = t.match(/[\[{][\s\S]*[\]}]/); return JSON.parse(m ? m[0] : t); };
+sample.limits = async () => ({ images: true });
+
+/* ---------- other capabilities ---------- */
+const user = {
+  async id(){ return ctx.user.id; },
+  async me(){ return { id: ctx.user.id, name: ctx.user.email, email: ctx.user.email }; },
+  isOwner(){ return ctx.isAdmin; }, canEdit(){ return true; },
+  async can(){ return true; },
+  async profiles(ids){ return Object.fromEntries((ids||[]).map(i => [i, { name: i === ctx.user.id ? ctx.user.email : '' }])); }
+};
+const downloads = { async save({ filename, data }){ const b = data instanceof Blob ? data : new Blob([data]); const a = document.createElement('a'); a.href = URL.createObjectURL(b); a.download = filename; document.body.appendChild(a); a.click(); setTimeout(() => { URL.revokeObjectURL(a.href); a.remove(); }, 2000); return true; } };
+
+window.claude = { use: async name => {
+  await ready;
+  if (name === 'db') return db;
+  if (name === 'sample') return sample;
+  if (name === 'user') return user;
+  if (name === 'downloads') return downloads;
+  return null;   // mcp etc: Drive and Metricool are handled by the scheduled tasks
+}};
+
+/* ---------- photo uploads (instead of Google Drive) ---------- */
+async function shrink(file, max=2048){
+  if (!/^image\//.test(file.type)) return file;
+  const bmp = await createImageBitmap(file); const s = Math.min(1, max/Math.max(bmp.width, bmp.height));
+  const c = document.createElement('canvas'); c.width = Math.round(bmp.width*s); c.height = Math.round(bmp.height*s);
+  c.getContext('2d').drawImage(bmp, 0, 0, c.width, c.height);
+  return await new Promise(r => c.toBlob(r, 'image/jpeg', 0.88));
+}
+async function thumbOf(blob){
+  const bmp = await createImageBitmap(blob); const s = Math.min(1, 420/Math.max(bmp.width, bmp.height));
+  const c = document.createElement('canvas'); c.width = Math.max(1,Math.round(bmp.width*s)); c.height = Math.max(1,Math.round(bmp.height*s));
+  c.getContext('2d').drawImage(bmp, 0, 0, c.width, c.height); return c.toDataURL('image/jpeg', 0.78);
+}
+window.__sm = {
+  uploadPrefix: SUPABASE_URL + '/storage/v1/object/public/sm-uploads/',
+  async upload(file){
+    await ready;
+    const isVid = /^video\//.test(file.type);
+    const blob = isVid ? file : await shrink(file);
+    const key = crypto.randomUUID().replace(/-/g,'');
+    const ext = isVid ? (file.name.split('.').pop() || 'mp4').toLowerCase() : 'jpg';
+    const path = `${ctx.client.id}/${key}.${ext}`;
+    const { error } = await sb.storage.from('sm-uploads').upload(path, blob, { contentType: isVid ? file.type : 'image/jpeg' });
+    if (error) throw error;
+    const id = 'up-' + key;
+    if (!isVid) await store.write('thumbs/' + id, { url: await thumbOf(blob), createdAt: new Date().toISOString(), name: file.name });
+    return { url: this.uploadPrefix + path, id, isVideo: isVid, name: file.name };
+  },
+  ctx
+};
+})();
