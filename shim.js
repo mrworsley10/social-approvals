@@ -12,7 +12,7 @@ const ctx = { user:null, isAdmin:false, preview:false, client:null, clients:[] }
 
 /* ---------- sign-in gate ---------- */
 const gate = document.createElement('div');
-gate.id = 'llGate';
+gate.id = 'llGate'; gate.className = 'quiet';
 gate.innerHTML = `<style>
 #llGate{position:fixed;inset:0;z-index:100;background:#EDF1F4;display:flex;align-items:center;justify-content:center;padding:20px;font-family:"Nunito Sans",system-ui,sans-serif;color:#1E2328}
 #llGate .box{background:#fff;border:1px solid #D5DDE5;border-radius:16px;padding:26px;max-width:420px;width:100%}
@@ -27,6 +27,7 @@ gate.innerHTML = `<style>
 #llGate .msg{margin-top:12px;font-size:14px}
 #llGate .code{margin-top:10px;display:none}
 #llGate.hide{display:none}
+#llGate.quiet{background:transparent;pointer-events:none}#llGate.quiet .box{display:none}
 </style>
 <div class="box">
   <div class="brand"><svg width="28" height="28" viewBox="0 0 40 40"><circle cx="20" cy="20" r="19" fill="#1f4a6b"/><path d="M16 33h8l-1.4-15h-5.2z" fill="#fff"/><rect x="15.5" y="13" width="9" height="5" rx="1" fill="#f2a93b"/><path d="M14.5 13h11l-5.5-5z" fill="#fff"/></svg>Little Lighthouse Digital</div>
@@ -43,7 +44,7 @@ gate.innerHTML = `<style>
 document.addEventListener('DOMContentLoaded', () => document.body.appendChild(gate));
 if (document.body) document.body.appendChild(gate);
 const g = id => gate.querySelector('#'+id);
-function gateShow(which){ ['llLoading','llLogin','llNo'].forEach(i => g(i).style.display = i===which ? '' : 'none'); gate.classList.remove('hide'); }
+function gateShow(which){ ['llLoading','llLogin','llNo'].forEach(i => g(i).style.display = i===which ? '' : 'none'); gate.classList.remove('hide','quiet'); }
 
 g('llForm').addEventListener('submit', async e => {
   e.preventDefault(); const email = g('llEmail').value.trim(); if (!email) return;
@@ -95,15 +96,38 @@ function addBar(){
   bar.innerHTML = `${sel}<span>${ctx.user.email.replace(/</g,'&lt;')}${ctx.isAdmin?' · admin':''}</span><button id="llOut" style="font:inherit;font-weight:700;border:1px solid var(--line,#D5DDE5);background:var(--surface,#fff);color:inherit;border-radius:999px;padding:3px 10px;cursor:pointer">Sign out</button>`;
   document.body.insertBefore(bar, document.body.firstChild);
   bar.querySelector('#llOut').onclick = () => sb.auth.signOut();
-  const s = bar.querySelector('#llClientSel'); if (s) s.onchange = () => { try{ LS && LS.setItem('llClient', s.value); }catch(e){} location.reload(); };
+  const s = bar.querySelector('#llClientSel'); if (s) s.onchange = () => switchClient(s.value);
 }
 
 /* ---------- document store on Supabase (same shape as the hub's db) ---------- */
+async function switchClient(slug){
+  const next = ctx.clients.find(c => c.slug === slug || c.id === slug); if (!next || next.id === ctx.client.id) return;
+  try{ LS && LS.setItem('llClient', next.slug); }catch(e){}
+  const fresh = adminState.clients.find(c => c.id === next.id); if (fresh) Object.assign(next, fresh);
+  ctx.client = next;
+  ctx.client.settings = Object.assign({ name: next.name }, next.settings || {});
+  const nm = ctx.client.settings.name || next.name;
+  const e = document.getElementById('bizName'); if (e) e.textContent = nm; document.title = nm + ' · Social Hub';
+  const sel = document.getElementById('llClientSel'); if (sel) sel.value = next.slug;
+  await store.switchTo();
+}
 const store = {
   docs: new Map(),            // path -> data
   docSubs: new Map(),         // path -> Set(cb)
   collSubs: new Map(),        // coll -> Set(cb)
-  async init(){
+  channel: null,
+  async switchTo(){
+    if (this.channel){ try{ await sb.removeChannel(this.channel); }catch(e){} this.channel = null; }
+    const old = [...this.docs.keys()];
+    this.docs = new Map();
+    window.__hubReset && window.__hubReset();
+    await this.init(true);
+    const paths = new Set([...old, ...this.docs.keys(), ...this.docSubs.keys()]);
+    const colls = new Set([...this.collSubs.keys()]);
+    paths.forEach(p => (this.docSubs.get(p) || []).forEach(cb => { try{ cb(this.docSnap(p)); }catch(e){} }));
+    colls.forEach(c => (this.collSubs.get(c) || []).forEach(cb => { try{ cb(this.collSnap(c)); }catch(e){} }));
+  },
+  async init(again){
     let from = 0; const page = 500;
     for(;;){
       const { data, error } = await sb.from('sm_docs').select('path,data').eq('client_id', ctx.client.id).range(from, from+page-1);
@@ -111,7 +135,7 @@ const store = {
       data.forEach(r => this.docs.set(r.path, r.data));
       if (data.length < page) break; from += page;
     }
-    sb.channel('docs-'+ctx.client.id)
+    this.channel = sb.channel('docs-'+ctx.client.id)
       .on('postgres_changes', { event:'*', schema:'public', table:'sm_docs', filter:'client_id=eq.'+ctx.client.id }, ev => {
         const row = ev.new && ev.new.path ? ev.new : null;
         const path = row ? row.path : (ev.old && ev.old.path);
@@ -122,7 +146,7 @@ const store = {
         this.notify(path);
       })
       .subscribe();
-    document.addEventListener('visibilitychange', () => { if (!document.hidden) this.resync(); });
+    if (!again) document.addEventListener('visibilitychange', () => { if (!document.hidden) this.resync(); });
   },
   async refetch(path){
     const { data } = await sb.from('sm_docs').select('data').eq('client_id', ctx.client.id).eq('path', path).maybeSingle();
@@ -345,7 +369,7 @@ document.addEventListener('click', async ev => {
     return;
   }
   if (a === 'reload'){ adminState.loaded = false; renderAdmin(el); }
-  if (a === 'open'){ try{ LS && LS.setItem('llClient', b.dataset.slug); }catch(e){} location.reload(); }
+  if (a === 'open'){ await switchClient(b.dataset.slug); adminState.loaded = false; renderAdmin(el); }
   if (a === 'preview'){ ctx.preview = true; document.getElementById('tab-plan')?.click(); setPreviewBar(); }
   if (a === 'addlogin'){
     const inp = document.getElementById('adm-email-'+b.dataset.id); const email = (inp.value||'').trim().toLowerCase();
