@@ -1,0 +1,234 @@
+<!doctype html>
+<html lang="en-GB">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Your posts · Little Lighthouse Digital</title>
+<meta name="robots" content="noindex">
+<meta name="theme-color" content="#14324a">
+<style>
+:root{--navy:#14324a;--navy2:#1f4a6b;--amber:#f2a93b;--cream:#fbf7f0;--ink:#1d2731;--muted:#6b7682;--line:#e6e0d6;--ok:#2f7d4f;--warn:#b5651d;--bad:#b33a3a;--card:#fff}
+*{box-sizing:border-box}
+body{margin:0;font:16px/1.5 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;background:var(--cream);color:var(--ink)}
+header{background:var(--navy);color:#fff;padding:14px 18px;display:flex;align-items:center;gap:12px;position:sticky;top:0;z-index:5}
+.logo{width:34px;height:34px;flex:none}
+header h1{font-size:17px;margin:0;font-weight:650;letter-spacing:.2px}
+header small{display:block;font-weight:400;opacity:.75;font-size:12.5px}
+header .sp{flex:1}
+header button{background:transparent;border:1px solid rgba(255,255,255,.35);color:#fff;border-radius:8px;padding:6px 10px;font-size:13px;cursor:pointer}
+main{max-width:640px;margin:0 auto;padding:18px 14px 60px}
+.panel{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:22px}
+.panel h2{margin:0 0 6px;font-size:21px;color:var(--navy)}
+.muted{color:var(--muted)}
+input[type=email],textarea{width:100%;font:inherit;padding:11px 12px;border:1px solid #cfc7ba;border-radius:10px;background:#fff}
+textarea{min-height:90px;resize:vertical}
+.btn{font:inherit;font-weight:600;border:0;border-radius:10px;padding:11px 16px;cursor:pointer}
+.btn.primary{background:var(--navy);color:#fff}
+.btn.go{background:var(--ok);color:#fff}
+.btn.ghost{background:#fff;border:1px solid #cfc7ba;color:var(--ink)}
+.btn:disabled{opacity:.55;cursor:default}
+.row{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+.tabs{display:flex;gap:6px;margin:4px 0 14px;overflow-x:auto}
+.tab{border:1px solid var(--line);background:#fff;border-radius:999px;padding:6px 12px;font-size:14px;cursor:pointer;white-space:nowrap}
+.tab.on{background:var(--navy);color:#fff;border-color:var(--navy)}
+.tab b{font-weight:700;margin-left:4px}
+.post{background:var(--card);border:1px solid var(--line);border-radius:14px;overflow:hidden;margin-bottom:16px}
+.post .top{display:flex;align-items:center;gap:10px;padding:12px 14px}
+.post .when{font-weight:650}
+.post .nets{font-size:12.5px;color:var(--muted)}
+.pill{margin-left:auto;font-size:12.5px;font-weight:650;border-radius:999px;padding:3px 10px;white-space:nowrap}
+.s-to_approve{background:#fff1d9;color:#8a5a00}
+.s-changes_requested{background:#fde8d7;color:var(--warn)}
+.s-approved,.s-scheduled{background:#e2f2e8;color:var(--ok)}
+.s-posted{background:#e6eef6;color:var(--navy2)}
+.s-declined{background:#f6e1e1;color:var(--bad)}
+.media{position:relative;background:#eee}
+.media img{display:block;width:100%;max-height:560px;object-fit:contain;background:#f1ece4}
+.media .vid{position:absolute;left:10px;top:10px;background:rgba(0,0,0,.6);color:#fff;font-size:12.5px;border-radius:6px;padding:3px 8px}
+.cap{padding:12px 14px;white-space:pre-wrap;font-size:15px}
+.cap.clip{max-height:8.5em;overflow:hidden;-webkit-mask-image:linear-gradient(#000 70%,transparent)}
+.more{background:none;border:0;color:var(--navy2);font:inherit;font-weight:600;padding:0 14px 8px;cursor:pointer}
+.note{margin:0 14px 12px;padding:10px 12px;border-radius:10px;background:#fbf3e6;font-size:14px}
+.consent{display:flex;gap:10px;align-items:flex-start;margin:0 14px 12px;padding:10px 12px;border:1px dashed #cfc7ba;border-radius:10px;font-size:14px}
+.consent input{margin-top:3px;width:18px;height:18px}
+.actions{border-top:1px solid var(--line);padding:12px 14px;display:flex;gap:8px;flex-wrap:wrap}
+.actions .btn{flex:1;min-width:140px}
+.ask{padding:0 14px 14px}
+.empty{text-align:center;padding:40px 10px}
+.toast{position:fixed;left:50%;bottom:22px;transform:translateX(-50%);background:var(--ink);color:#fff;padding:10px 16px;border-radius:10px;font-size:14px;max-width:92vw;opacity:0;transition:opacity .2s;pointer-events:none;z-index:20}
+.toast.show{opacity:1}
+footer{text-align:center;font-size:12.5px;color:var(--muted);margin-top:26px}
+footer a{color:inherit}
+.hide{display:none!important}
+</style>
+</head>
+<body>
+<header>
+  <svg class="logo" viewBox="0 0 40 40" aria-hidden="true"><circle cx="20" cy="20" r="19" fill="#1f4a6b"/><path d="M16 33h8l-1.4-15h-5.2z" fill="#fff"/><rect x="15.5" y="13" width="9" height="5" rx="1" fill="#f2a93b"/><path d="M14.5 13h11l-5.5-5z" fill="#fff"/><path d="M24.5 15.5 37 11v9z" fill="#f2a93b" opacity=".55"/></svg>
+  <div><h1 id="hTitle">Your posts</h1><small>Little Lighthouse Digital</small></div>
+  <div class="sp"></div>
+  <button id="signOut" class="hide">Sign out</button>
+</header>
+<main>
+  <section id="loading" class="panel"><p class="muted" style="margin:0">Loading…</p></section>
+
+  <section id="login" class="panel hide">
+    <h2>Check and approve your posts</h2>
+    <p class="muted">Pop in your email and we'll send you a sign-in link. No password needed.</p>
+    <form id="loginForm">
+      <input type="email" id="email" required placeholder="you@yourbusiness.co.uk" autocomplete="email">
+      <div class="row" style="margin-top:12px"><button class="btn primary" id="sendBtn">Email me a sign-in link</button></div>
+    </form>
+    <p id="sent" class="hide" style="margin-top:14px">✉️ Link sent. Open the email on this device and tap the link. It can take a minute, and check your junk folder too.</p>
+  </section>
+
+  <section id="noaccess" class="panel hide">
+    <h2>We can't find your posts</h2>
+    <p class="muted">You're signed in as <b id="whoami"></b>, but that email isn't linked to a business yet. If you use a different email for work, sign out and try that one, or let us know.</p>
+  </section>
+
+  <section id="app" class="hide">
+    <div class="tabs" id="tabs"></div>
+    <div id="list"></div>
+  </section>
+
+  <footer>Made by <a href="https://www.littlelighthousedigital.co.uk" target="_blank" rel="noopener">Little Lighthouse Digital</a></footer>
+</main>
+<div class="toast" id="toast"></div>
+
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script>
+const SUPABASE_URL = "https://gviqqwnajwglygwrcwla.supabase.co";
+const SUPABASE_KEY = "sb_publishable_G0tIVFSShm88bctxOeFL1Q_p1xnbIrt";
+const sb = supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
+const $ = id => document.getElementById(id);
+const show = (id, on=true) => $(id).classList.toggle('hide', !on);
+let posts = [], clients = {}, tab = 'todo', openAsk = null, expanded = new Set();
+
+const LABEL = {to_approve:'Needs your OK', changes_requested:'Changes asked for', approved:'Approved', scheduled:'Booked in', posted:'Posted', declined:'Not posting'};
+const NET = {facebook:'Facebook', instagram:'Instagram', tiktok:'TikTok', linkedin:'LinkedIn'};
+
+function toast(msg){const t=$('toast');t.textContent=msg;t.classList.add('show');clearTimeout(t._h);t._h=setTimeout(()=>t.classList.remove('show'),3200)}
+function esc(s){return String(s??'').replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]))}
+function when(p){
+  const d = new Date(p.post_date+'T'+(p.post_time||'12:00'));
+  const day = d.toLocaleDateString('en-GB',{weekday:'short',day:'numeric',month:'short'});
+  const t = d.toLocaleTimeString('en-GB',{hour:'numeric',minute:'2-digit',hour12:true}).replace(':00','').replace(' ','');
+  return day+' · '+t;
+}
+function bucket(p){
+  if (['to_approve','changes_requested'].includes(p.status)) return 'todo';
+  if (['approved','scheduled'].includes(p.status)) return 'ok';
+  return 'done';
+}
+
+async function start(){
+  const { data:{ session } } = await sb.auth.getSession();
+  sb.auth.onAuthStateChange((ev, s) => { if (ev==='SIGNED_IN' || ev==='SIGNED_OUT') route(s); });
+  route(session);
+}
+async function route(session){
+  show('loading', false);
+  if (!session){ show('login'); show('app',false); show('noaccess',false); show('signOut',false); return; }
+  show('login', false); show('signOut');
+  history.replaceState(null,'',location.pathname);
+  await load(session);
+}
+async function load(session){
+  const [c, p] = await Promise.all([
+    sb.from('sm_clients').select('id,name'),
+    sb.from('sm_posts').select('id,client_id,title,caption,post_date,post_time,networks,is_video,preview_image,status,needs_consent,consent_given,change_note,change_result').order('post_date').order('post_time')
+  ]);
+  if (c.error || p.error){ toast('Couldn\'t load your posts. Pull down to refresh.'); return; }
+  if (!c.data.length){ $('whoami').textContent = session.user.email; show('noaccess'); show('app',false); return; }
+  clients = Object.fromEntries(c.data.map(x=>[x.id,x.name]));
+  $('hTitle').textContent = c.data.length===1 ? c.data[0].name : 'Your posts';
+  posts = p.data;
+  if (!posts.some(x=>bucket(x)==='todo') && tab==='todo') tab = 'ok';
+  show('app'); render();
+}
+
+function render(){
+  const n = k => posts.filter(p=>bucket(p)===k).length;
+  $('tabs').innerHTML = [['todo','To check'],['ok','Approved'],['done','Past']].map(([k,l]) =>
+    `<button class="tab ${tab===k?'on':''}" data-tab="${k}">${l}<b>${n(k)}</b></button>`).join('');
+  const list = posts.filter(p=>bucket(p)===tab);
+  if (tab==='done') list.reverse();
+  if (!list.length){
+    $('list').innerHTML = `<div class="panel empty"><div style="font-size:34px">${tab==='todo'?'🎉':'🗓️'}</div><p>${tab==='todo'?'All caught up. Nothing waiting for you right now.':'Nothing here yet.'}</p></div>`;
+    return;
+  }
+  $('list').innerHTML = list.map(card).join('');
+}
+
+function card(p){
+  const long = (p.caption||'').length > 260 && !expanded.has(p.id);
+  const nets = (p.networks||[]).map(n=>NET[n]||n).join(' + ');
+  const canAct = ['to_approve','changes_requested'].includes(p.status);
+  const canPull = ['approved','scheduled'].includes(p.status);
+  let note = '';
+  if (p.status==='changes_requested' && p.change_note) note = `<div class="note"><b>You asked:</b> ${esc(p.change_note)}<br><span class="muted">We'll update it and it'll come back here for you to check.</span></div>`;
+  else if (p.change_result) note = `<div class="note"><b>Updated:</b> ${esc(p.change_result)}</div>`;
+  const consent = p.needs_consent && canAct ? `<label class="consent"><input type="checkbox" data-consent="${p.id}" ${p.consent_given?'checked':''}><span>The dog's owner is happy for this photo to be shared.</span></label>` : '';
+  const ask = openAsk===p.id ? `<div class="ask"><textarea id="ask-${p.id}" placeholder="What would you like changed? e.g. use a different photo, mention our Saturday slots…"></textarea><div class="row" style="margin-top:8px"><button class="btn primary" data-act="send" data-id="${p.id}">Send</button><button class="btn ghost" data-act="cancel">Cancel</button></div></div>` : '';
+  let actions = '';
+  if (canAct && openAsk!==p.id) actions = `<div class="actions"><button class="btn go" data-act="approve" data-id="${p.id}">✓ Approve</button><button class="btn ghost" data-act="ask" data-id="${p.id}">✎ Ask for changes</button></div>`;
+  if (canPull) actions = `<div class="actions"><button class="btn ghost" data-act="ask" data-id="${p.id}">✎ Ask for changes</button><button class="btn ghost" data-act="pull" data-id="${p.id}">↩ Pull back</button></div>`;
+  if (canPull && openAsk===p.id) actions = '';
+  return `<article class="post">
+    <div class="top"><div><div class="when">${when(p)}</div><div class="nets">${esc(nets)}</div></div><span class="pill s-${p.status}">${LABEL[p.status]||p.status}</span></div>
+    ${p.preview_image?`<div class="media"><img src="${esc(p.preview_image)}" alt="${esc(p.title)}" loading="lazy">${p.is_video?'<span class="vid">▶ Video · still shown</span>':''}</div>`:''}
+    <div class="cap ${long?'clip':''}">${esc(p.caption)}</div>
+    ${(p.caption||'').length>260?`<button class="more" data-act="more" data-id="${p.id}">${long?'Show all':'Show less'}</button>`:''}
+    ${note}${consent}${ask}${actions}
+  </article>`;
+}
+
+async function rpc(fn, args, okMsg){
+  const { error } = await sb.rpc(fn, args);
+  if (error){ toast(error.message.replace(/^.*?: /,'')); return false; }
+  if (okMsg) toast(okMsg);
+  const { data:{ session } } = await sb.auth.getSession();
+  await load(session); return true;
+}
+
+document.addEventListener('click', async e => {
+  const t = e.target.closest('[data-tab],[data-act]'); if (!t) return;
+  if (t.dataset.tab){ tab = t.dataset.tab; openAsk=null; render(); return; }
+  const id = t.dataset.id, act = t.dataset.act;
+  if (act==='more'){ expanded.has(id)?expanded.delete(id):expanded.add(id); render(); return; }
+  if (act==='ask'){ openAsk = id; render(); setTimeout(()=>$('ask-'+id)?.focus(),30); return; }
+  if (act==='cancel'){ openAsk = null; render(); return; }
+  t.disabled = true;
+  if (act==='approve') await rpc('sm_approve',{p_id:id},'Approved 👍 We\'ll book it in.');
+  if (act==='pull'){ if (confirmPull(t)) await rpc('sm_unapprove',{p_id:id},'Pulled back. It won\'t go out until you approve it again.'); else t.disabled=false; }
+  if (act==='send'){
+    const note = $('ask-'+id).value;
+    if (await rpc('sm_request_changes',{p_id:id,p_note:note},'Thanks, we\'ll make those changes.')) openAsk=null, render();
+    else t.disabled=false;
+  }
+});
+function confirmPull(btn){
+  if (btn.dataset.sure) return true;
+  btn.dataset.sure = '1'; btn.disabled = false; btn.textContent = 'Tap again to pull back';
+  setTimeout(()=>{ if(btn.isConnected){ delete btn.dataset.sure; btn.textContent='↩ Pull back'; } }, 4000);
+  return false;
+}
+document.addEventListener('change', async e => {
+  const id = e.target.dataset.consent; if (!id) return;
+  await rpc('sm_set_consent',{p_id:id,p_ok:e.target.checked});
+});
+$('loginForm').addEventListener('submit', async e => {
+  e.preventDefault();
+  const email = $('email').value.trim(); if (!email) return;
+  $('sendBtn').disabled = true;
+  const { error } = await sb.auth.signInWithOtp({ email, options:{ emailRedirectTo: location.origin + location.pathname, shouldCreateUser: true } });
+  $('sendBtn').disabled = false;
+  if (error){ toast(error.message); return; }
+  show('sent');
+});
+$('signOut').onclick = () => sb.auth.signOut();
+start();
+</script>
+</body>
+</html>
