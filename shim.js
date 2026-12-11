@@ -73,7 +73,6 @@ async function begin(session){
   ctx.client = ctx.clients.find(x => x.slug===want || x.id===want) || ctx.clients[0];
   try{ LS && LS.setItem('llClient', ctx.client.slug); }catch(e){}
   await store.init();
-  if (ctx.isAdmin) fetch('seed-thumbs.json').then(r => r.ok ? r.json() : {}).then(async m => { for (const [id, url] of Object.entries(m||{})) if (!store.docs.has('thumbs/'+id)) await store.write('thumbs/'+id, { url, createdAt: new Date().toISOString() }).catch(()=>{}); }).catch(()=>{});
   gate.classList.add('hide');
   ctx.client.settings = Object.assign({ name: ctx.client.name }, ctx.client.settings || {});
   const nm = ctx.client.settings.name || ctx.client.name;
@@ -182,7 +181,11 @@ const store = {
   async write(path, data){
     const prev = this.docs.get(path);
     this.docs.set(path, data); this.notify(path);
-    const { error } = await sb.from('sm_docs').upsert({ client_id: ctx.client.id, path, data }, { onConflict:'client_id,path' });
+    const cid = ctx.client.id;
+    let { error } = prev !== undefined
+      ? await sb.from('sm_docs').update({ data }).eq('client_id', cid).eq('path', path)
+      : await sb.from('sm_docs').insert({ client_id: cid, path, data });
+    if (error && error.code === '23505') ({ error } = await sb.from('sm_docs').update({ data }).eq('client_id', cid).eq('path', path));
     if (error){ if (prev === undefined) this.docs.delete(path); else this.docs.set(path, prev); this.notify(path); throw Object.assign(new Error(error.message), { code:'write_failed' }); }
   },
   async remove(path){
