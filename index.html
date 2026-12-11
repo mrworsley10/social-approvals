@@ -254,7 +254,7 @@ table.stats a{color:var(--wall);font-weight:700;font-size:12px}
   #newBtn{position:fixed;z-index:15;right:max(16px,env(safe-area-inset-right,0px));bottom:calc(78px + env(safe-area-inset-bottom,0px));width:56px;height:56px;padding:0;justify-content:center;border-radius:50%;box-shadow:0 6px 18px rgba(0,0,0,.25)}
   #newBtn .plus{font-size:30px;line-height:1;font-weight:400}
   #newBtn .nb-label{display:none}
-  .tabs{position:fixed;z-index:14;left:0;right:0;bottom:0;display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:0;background:var(--surface);border-top:1px solid var(--line);border-bottom:0;
+  .tabs{position:fixed;z-index:14;left:0;right:0;bottom:0;display:grid;grid-auto-flow:column;grid-auto-columns:minmax(0,1fr);gap:0;background:var(--surface);border-top:1px solid var(--line);border-bottom:0;
     padding:4px max(4px,env(safe-area-inset-right,0px)) calc(4px + env(safe-area-inset-bottom,0px)) max(4px,env(safe-area-inset-left,0px))}
   .tab{display:flex;flex-direction:column;align-items:center;gap:2px;padding:6px 0 4px;margin:0;border-bottom:0;border-top:3px solid transparent;font-size:11px;position:relative;min-width:0}
   .tab[aria-selected="true"]{border-top-color:var(--wood);border-bottom:0;color:var(--ink)}
@@ -321,6 +321,7 @@ table.stats a{color:var(--wall);font-weight:700;font-size:12px}
     <button class="tab" role="tab" id="tab-ideas" data-tab="ideas" aria-selected="false"><span class="ti" aria-hidden="true">💡</span><span class="tl"><span class="long">Themes &amp; ideas</span><span class="short">Ideas</span></span></button>
     <button class="tab" role="tab" id="tab-groups" data-tab="groups" aria-selected="false"><span class="ti" aria-hidden="true">👥</span><span class="tl">Groups</span></button>
     <button class="tab" role="tab" id="tab-stats" data-tab="stats" aria-selected="false"><span class="ti" aria-hidden="true">📊</span><span class="tl">Stats</span></button>
+    <button class="tab" role="tab" id="tab-admin" data-tab="admin" aria-selected="false" hidden><span class="ti" aria-hidden="true">🔧</span><span class="tl">Admin</span></button>
   </nav>
 
   <section class="layout" id="view-main">
@@ -377,6 +378,8 @@ table.stats a{color:var(--wall);font-weight:700;font-size:12px}
     </div>
   </section>
 
+  <section id="view-admin" hidden><div class="list" id="adminBody"></div></section>
+
   <section id="view-stats" hidden>
     <div class="list">
       <div class="list-head"><h2>How posts are doing</h2>
@@ -409,6 +412,7 @@ table.stats a{color:var(--wall);font-weight:700;font-size:12px}
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <script src="shim.js"></script>
 <script>
+const isAdm=()=>!window.__sm||!!(window.__sm.ctx.isAdmin&&!window.__sm.ctx.preview);
 /* Phone fix: some apps show this page at desktop width, zoomed out. If the device is a phone
    but the page is laid out much wider, zoom it back to phone size and switch on the phone layout. */
 (function(){
@@ -840,7 +844,7 @@ Decide what the note asks for. Reply with JSON only:
         actions=`<button class="btn ok small" data-act="approve" data-id="${p._id}">✓ Approve</button>
           <button class="btn small" data-act="change" data-id="${p._id}">Ask for changes</button>
           <button class="btn small ghost" data-act="edit" data-id="${p._id}">Edit</button>
-          <button class="btn small ghost danger" data-act="del" data-id="${p._id}">Delete</button>`;
+          ${isAdm()?`<button class="btn small ghost danger" data-act="del" data-id="${p._id}">Delete</button>`:""}`;
       } else if(state.busy.has(p._id)){
         actions=`<span class="busy">${esc(state.busy.get(p._id))}</span>`;
       } else if(st.status==="approved"){
@@ -876,7 +880,7 @@ Decide what the note asks for. Reply with JSON only:
     const need = needsPhoto(p) ? `<div class="photo-need">📷 <span>Needs a photo for Instagram${p.photoNote?": "+esc(p.photoNote):"."}</span></div>` : "";
     if(p.scheduleError && (st.status==="approved")) change += `<div class="err">Couldn't book this into Metricool: ${esc(p.scheduleError)}</div>`;
     if(p.scheduleNote && st.status==="scheduled") change += `<div class="note">${esc(p.scheduleNote)}</div>`;
-    const drag=state.canWrite&&(isDraft||st.status==="approved")&&!reviewing;
+    const drag=isAdm()&&state.canWrite&&(isDraft||st.status==="approved")&&!reviewing;
     return `<article class="post" id="post-${p._id}" ${drag?`draggable="true" data-drag="${p._id}"`:""}>
       <div class="post-top"><span class="when">${esc(fmtDate(p.date))}<small>${esc(fmtTime(p.time))}</small></span>
         <span class="pill p-${st.status}">${STATUS[st.status].label}</span><span class="nets">${netChips}</span></div>
@@ -906,11 +910,11 @@ Decide what the note asks for. Reply with JSON only:
       <div class="counts" id="ed-counts">${esc(countsText(p.text))}</div>
       <div id="ed-checks">${(()=>{ const w=checksFor(p.text,p.networks||["facebook","instagram"]); return w.length?`<div class="warns">${w.map(x=>`<span>⚠ ${esc(x)}</span>`).join("")}</div>`:""; })()}</div>
       <div class="row">
-        <label class="field">Date<input id="ed-date" type="date" value="${esc(p.date||"")}"></label>
-        <label class="field">Time<input id="ed-time" type="time" value="${esc(p.time||"10:00")}"></label>
+        <label class="field">Date<input id="ed-date" type="date" value="${esc(p.date||"")}" ${isAdm()?"":"disabled"}></label>
+        <label class="field">Time<input id="ed-time" type="time" value="${esc(p.time||"10:00")}" ${isAdm()?"":"disabled"}></label>
         <div class="field">Post to<span class="checks">
-          <label><input type="checkbox" id="ed-fb" ${nets.includes("facebook")?"checked":""}> Facebook</label>
-          <label><input type="checkbox" id="ed-ig" ${nets.includes("instagram")?"checked":""}> Instagram</label></span></div>
+          <label><input type="checkbox" id="ed-fb" ${nets.includes("facebook")?"checked":""} ${isAdm()?"":"disabled"}> Facebook</label>
+          <label><input type="checkbox" id="ed-ig" ${nets.includes("instagram")?"checked":""} ${isAdm()?"":"disabled"}> Instagram</label></span>${isAdm()?"":`<span class="note" style="text-transform:none;letter-spacing:0;font-weight:600">To change the day, time or where it goes, use Ask for changes.</span>`}</div>
       </div>
       <label class="field">Photo idea<input id="ed-photo" type="text" maxlength="160" value="${esc(p.photoNote||"")}" placeholder="e.g. Socks and scarves on the counter"></label>
       <label class="field">Photo links (add photos from the post card with “Choose from Social Media folder”)<textarea id="ed-links" style="min-height:70px" placeholder="https://www.dropbox.com/...">${esc((p.photoLinks||[]).join("\n"))}</textarea></label>
@@ -1266,7 +1270,7 @@ Reply with the name only: no file extension, no quotation marks, no full stop.`;
     const ideas=state.ideas.slice().sort((a,b)=>(a.used?1:0)-(b.used?1:0)||(b.createdAt||"").localeCompare(a.createdAt||""));
     if(!ideas.length){ list.innerHTML=`<div class="empty"><strong>No ideas yet</strong>Type one above. Anything goes: new stock, a happy customer, a funny dog moment.</div>`; return; }
     list.innerHTML=ideas.map(i=>`<div class="idea ${i.used?"used":""}"><p>${esc(i.text)}</p>
-      ${state.canWrite?`<div class="actions">${i.used?`<span class="note">Turned into a post</span>`:`<button class="btn small" data-act="ideapost" data-id="${i._id}">Make it a post</button>`}
+      ${state.canWrite?`<div class="actions">${i.used?`<span class="note">Turned into a post</span>`:(isAdm()?`<button class="btn small" data-act="ideapost" data-id="${i._id}">Make it a post</button>`:`<span class="note">Claude will turn this into a draft for you</span>`)}
       <button class="btn small ghost danger" data-act="ideadel" data-id="${i._id}">Remove</button></div>`:""}</div>`).join("");
   }
 
@@ -1392,6 +1396,7 @@ Reply with the name only: no file extension, no quotation marks, no full stop.`;
         ${state.canWrite?`<button class="btn small ghost danger" data-act="groupdel" data-id="${g._id}">Remove</button>`:""}</div>`; }).join("");
   }
   function shareHTML(p){
+    if(!isAdm()) return "";
     if(p.status!=="scheduled" && p.status!=="posted") return "";
     const done=(p.sharedGroups||[]).filter(id=>state.groups.some(g=>g._id===id));
     const open=state.sharing.has(p._id);
@@ -1419,10 +1424,15 @@ Reply with the name only: no file extension, no quotation marks, no full stop.`;
   function renderInner(){
     renderSummary();
     document.querySelectorAll(".tab").forEach(t=>t.setAttribute("aria-selected",String(t.dataset.tab===state.tab)));
-    $("#view-main").hidden = ["ideas","groups","stats"].includes(state.tab); $("#view-ideas").hidden = state.tab!=="ideas"; $("#view-groups").hidden = state.tab!=="groups"; $("#view-stats").hidden = state.tab!=="stats";
+    if(!isAdm()&&(state.tab==="groups"||state.tab==="admin")) state.tab="plan";
+    $("#tab-groups").hidden=!isAdm(); $("#tab-admin").hidden=!(window.__sm&&window.__sm.ctx.isAdmin);
+    $("#view-admin").hidden = state.tab!=="admin";
+    document.querySelectorAll(".tab").forEach(t=>t.setAttribute("aria-selected",String(t.dataset.tab===state.tab)));
+    $("#view-main").hidden = ["ideas","groups","stats","admin"].includes(state.tab); $("#view-ideas").hidden = state.tab!=="ideas"; $("#view-groups").hidden = state.tab!=="groups"; $("#view-stats").hidden = state.tab!=="stats";
     const solo=state.review.on&&state.tab==="approve"; $("#calPanel").hidden=solo; $("#view-main").classList.toggle("solo",solo);
-    $("#newBtn").hidden=!state.canWrite;
+    $("#newBtn").hidden=!state.canWrite||!isAdm();
     $("#ideaForm").hidden=!state.canWrite; $("#groupForm").hidden=!state.canWrite;
+    if(state.tab==="admin"){ if(window.__sm) window.__sm.renderAdmin($("#adminBody")); return; }
     if(state.tab==="ideas") renderIdeas(); else if(state.tab==="groups") renderGroups(); else if(state.tab==="stats") renderStats(); else { renderCal(); renderList(); }
   }
 
@@ -1686,6 +1696,7 @@ Reply with the caption only: no title, no quotation marks, no notes.`;
         if(!nets.length){ toast("Pick Facebook, Instagram or both."); return; }
         const links=$("#ed-links").value.split(/\s+/).map(s=>s.trim()).filter(s=>/^https:\/\/\S+$/.test(s)).slice(0,10);
         const data={title:$("#ed-title").value.trim(), text, date:$("#ed-date").value, time:$("#ed-time").value||"10:00", networks:nets, photoNote:$("#ed-photo").value.trim(), photoLinks:links, autoTime:$("#ed-auto").checked, clientDog:$("#ed-client").checked};
+        if(!isAdm()&&p){ data.date=p.date; data.time=p.time; data.networks=p.networks; }
         if(id==="__new"){
           const fromIdea=state.creating&&state.creating.fromIdea;
           state.creating=null;

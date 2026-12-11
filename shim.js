@@ -8,7 +8,7 @@ const AI_INSTANT = false;
 const LS = (()=>{ try{ return window.localStorage; }catch(e){ return null; } })();
 
 let readyResolve; const ready = new Promise(r => readyResolve = r);
-const ctx = { user:null, isAdmin:false, client:null, clients:[] };
+const ctx = { user:null, isAdmin:false, preview:false, client:null, clients:[] };
 
 /* ---------- sign-in gate ---------- */
 const gate = document.createElement('div');
@@ -238,7 +238,96 @@ async function thumbOf(blob){
   const c = document.createElement('canvas'); c.width = Math.max(1,Math.round(bmp.width*s)); c.height = Math.max(1,Math.round(bmp.height*s));
   c.getContext('2d').drawImage(bmp, 0, 0, c.width, c.height); return c.toDataURL('image/jpeg', 0.78);
 }
+
+/* ---------- Admin tab (only littlelighthousedigital@gmail.com) ---------- */
+const escH = v => String(v ?? '').replace(/[&<>"]/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const adminState = { loaded:false, busy:false, clients:[], logins:[], counts:{}, msg:'' };
+async function adminLoad(){
+  const [c, u, o] = await Promise.all([
+    sb.from('sm_clients').select('id,name,slug,metricool_blog_id,created_at').order('name'),
+    sb.from('sm_client_users').select('id,client_id,email').order('email'),
+    sb.rpc('sm_admin_overview')
+  ]);
+  adminState.clients = c.data || []; adminState.logins = u.data || []; adminState.counts = {};
+  (o.data || []).forEach(r => { (adminState.counts[r.client_id] ||= {})[r.status] = Number(r.n); });
+  adminState.loaded = true;
+}
+function adminToast(el, m){ adminState.msg = m; renderAdmin(el); setTimeout(() => { if (adminState.msg === m){ adminState.msg=''; renderAdmin(el); } }, 3500); }
+async function renderAdmin(el){
+  if (!el) return;
+  if (!adminState.loaded){ el.innerHTML = '<div class="panel"><span class="busy">Loading clients…</span></div>'; await adminLoad(); }
+  const n = (cid, ...st) => st.reduce((a, s) => a + ((adminState.counts[cid]||{})[s] || 0), 0);
+  el.innerHTML = `
+    <div class="list-head"><h2>Admin</h2><span class="actions">
+      <button class="btn small" data-adm="preview">👀 View as customer</button>
+      <button class="btn small ghost" data-adm="reload">Refresh</button></span></div>
+    ${adminState.msg ? `<div class="banner">${escH(adminState.msg)}</div>` : ''}
+    <div class="tiles">
+      <div class="tile"><b>${adminState.clients.length}</b><span>Clients</span></div>
+      <div class="tile"><b>${adminState.clients.reduce((a,c)=>a+n(c.id,'needs_changes'),0)}</b><span>Changes asked</span></div>
+      <div class="tile"><b>${adminState.clients.reduce((a,c)=>a+n(c.id,'draft'),0)}</b><span>Waiting for OK</span></div>
+      <div class="tile"><b>${adminState.clients.reduce((a,c)=>a+n(c.id,'approved','scheduled'),0)}</b><span>Approved / booked</span></div>
+    </div>
+    ${adminState.clients.map(c => {
+      const us = adminState.logins.filter(u => u.client_id === c.id);
+      const here = ctx.client && ctx.client.id === c.id;
+      return `<div class="panel" style="display:flex;flex-direction:column;gap:10px">
+        <div class="list-head"><h2 style="font-size:24px">${escH(c.name)}${here?' <span class="pill p-approved">Open now</span>':''}</h2>
+          ${here?'':`<button class="btn small primary" data-adm="open" data-slug="${escH(c.slug)}">Open hub</button>`}</div>
+        <div class="statline"><span><b>${n(c.id,'needs_changes')}</b> changes asked</span><span><b>${n(c.id,'draft')}</b> waiting for OK</span><span><b>${n(c.id,'approved')}</b> approved</span><span><b>${n(c.id,'scheduled')}</b> booked</span></div>
+        <div class="field">Who can sign in</div>
+        <div class="links">${us.map(u => `<span class="link-chip">${escH(u.email)}<button type="button" data-adm="rmlogin" data-id="${u.id}" aria-label="Remove ${escH(u.email)}">✕</button></span>`).join('') || '<span class="note">No one yet</span>'}</div>
+        <div class="paste-row"><input type="email" id="adm-email-${c.id}" placeholder="their@email.co.uk" aria-label="Add a login email"><button class="btn small" data-adm="addlogin" data-id="${c.id}">Add login</button></div>
+        <div class="note">Metricool brand: ${c.metricool_blog_id ? escH(c.metricool_blog_id) : 'not set yet (ask Claude to connect it)'}</div>
+      </div>`; }).join('')}
+    <form class="theme-form" id="admNewClient">
+      <label class="field" style="flex:2 1 220px">New client: business name<input id="adm-cname" type="text" maxlength="80" placeholder="e.g. Bark & Bath Grooming"></label>
+      <label class="field" style="flex:2 1 220px">Their login email<input id="adm-cemail" type="email" placeholder="owner@business.co.uk"></label>
+      <button class="btn primary" type="submit">Add client</button>
+    </form>
+    <p class="note">A new client starts with an empty hub. They sign in at this same address with the email above. Ask Claude to connect their Metricool and Drive and to start drafting their posts.</p>`;
+  el.querySelector('#admNewClient').onsubmit = async e => {
+    e.preventDefault();
+    const name = el.querySelector('#adm-cname').value.trim(), email = el.querySelector('#adm-cemail').value.trim().toLowerCase();
+    if (!name) return;
+    const slug = name.toLowerCase().replace(/&/g,'and').replace(/[^a-z0-9]+/g,'-').replace(/^-|-$/g,'') || ('client-'+Date.now());
+    const { data, error } = await sb.from('sm_clients').insert({ name, slug }).select('id').single();
+    if (error){ adminToast(el, error.message.includes('duplicate') ? 'A client with that name already exists.' : error.message); return; }
+    if (email && /^\S+@\S+\.\S+$/.test(email)) await sb.from('sm_client_users').insert({ client_id: data.id, email });
+    await adminLoad(); adminToast(el, `${name} added.`);
+  };
+}
+document.addEventListener('click', async ev => {
+  const b = ev.target.closest('[data-adm]'); if (!b || !ctx.isAdmin) return;
+  const el = document.getElementById('adminBody');
+  const a = b.dataset.adm;
+  if (a === 'reload'){ adminState.loaded = false; renderAdmin(el); }
+  if (a === 'open'){ try{ LS && LS.setItem('llClient', b.dataset.slug); }catch(e){} location.reload(); }
+  if (a === 'preview'){ ctx.preview = true; document.getElementById('tab-plan')?.click(); setPreviewBar(); }
+  if (a === 'addlogin'){
+    const inp = document.getElementById('adm-email-'+b.dataset.id); const email = (inp.value||'').trim().toLowerCase();
+    if (!/^\S+@\S+\.\S+$/.test(email)){ adminToast(el, "That email doesn't look right."); return; }
+    const { error } = await sb.from('sm_client_users').insert({ client_id: b.dataset.id, email });
+    if (error){ adminToast(el, error.message.includes('duplicate') ? 'Already added.' : error.message); return; }
+    await adminLoad(); adminToast(el, `${email} can sign in now.`);
+  }
+  if (a === 'rmlogin'){
+    if (b.dataset.sure !== '1'){ b.dataset.sure = '1'; b.textContent = 'Sure?'; setTimeout(() => { if (b.isConnected){ b.dataset.sure=''; b.textContent='✕'; } }, 3000); return; }
+    await sb.from('sm_client_users').delete().eq('id', b.dataset.id); await adminLoad(); adminToast(el, 'Login removed.');
+  }
+});
+function setPreviewBar(){
+  let bar = document.getElementById('llPreview');
+  if (!ctx.preview){ bar && bar.remove(); return; }
+  if (!bar){ bar = document.createElement('div'); bar.id = 'llPreview';
+    bar.style.cssText = 'position:sticky;top:0;z-index:50;background:#F8EBCF;color:#9A6206;font-weight:800;font-size:14px;padding:8px 14px;border-radius:10px;display:flex;gap:10px;align-items:center;justify-content:space-between;max-width:1120px;margin:0 auto 10px';
+    bar.innerHTML = '<span>👀 You\'re seeing what the customer sees</span><button style="font:inherit;font-weight:800;border:1px solid currentColor;background:#fff;color:inherit;border-radius:999px;padding:3px 12px;cursor:pointer">Back to admin</button>';
+    bar.querySelector('button').onclick = () => { ctx.preview = false; setPreviewBar(); document.getElementById('tab-admin')?.click(); };
+    document.body.insertBefore(bar, document.body.children[1] || null); }
+}
+
 window.__sm = {
+  renderAdmin,
   uploadPrefix: SUPABASE_URL + '/storage/v1/object/public/sm-uploads/',
   async upload(file){
     await ready;
