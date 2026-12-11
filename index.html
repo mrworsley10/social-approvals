@@ -60,6 +60,26 @@ textarea{min-height:90px;resize:vertical}
 footer{text-align:center;font-size:12.5px;color:var(--muted);margin-top:26px}
 footer a{color:inherit}
 .hide{display:none!important}
+.nav{display:flex;gap:6px;margin:0 0 12px}
+.nav .tab{font-weight:600}
+.bar{display:flex;gap:8px;align-items:center;margin-bottom:10px;flex-wrap:wrap}
+select,input[type=text],input[type=date],input[type=time]{font:inherit;padding:9px 10px;border:1px solid #cfc7ba;border-radius:10px;background:#fff}
+.client{font-size:12.5px;font-weight:700;color:var(--navy2);text-transform:uppercase;letter-spacing:.4px}
+.req{margin:0 14px 12px;padding:10px 12px;border-radius:10px;background:#fde8d7;font-size:14px;border-left:4px solid var(--warn)}
+.sheet{position:fixed;inset:0;background:rgba(20,30,40,.45);z-index:30;display:flex;justify-content:center;align-items:flex-start;overflow:auto;padding:20px 10px}
+.sheet .panel{width:100%;max-width:640px}
+.field{margin-bottom:12px}
+.field label{display:block;font-size:13.5px;font-weight:650;margin-bottom:4px}
+.checks{display:flex;gap:14px;flex-wrap:wrap;font-size:14.5px}
+.checks label{display:flex;gap:6px;align-items:center;font-weight:400}
+.thumb{width:100%;max-height:320px;object-fit:contain;background:#f1ece4;border-radius:10px;display:block;margin-bottom:8px}
+.cl{background:#fff;border:1px solid var(--line);border-radius:14px;padding:14px;margin-bottom:12px}
+.cl h3{margin:0 0 4px;font-size:17px;color:var(--navy)}
+.chip{display:inline-flex;gap:6px;align-items:center;background:#f3efe8;border-radius:999px;padding:4px 6px 4px 10px;margin:4px 4px 0 0;font-size:13.5px}
+.chip button{border:0;background:#e3ddd2;border-radius:50%;width:20px;height:20px;cursor:pointer;line-height:1}
+.counts{font-size:13px;color:var(--muted)}
+.counts b{color:var(--ink)}
+.danger{color:var(--bad)!important;border-color:#e4bcbc!important}
 </style>
 </head>
 <body>
@@ -88,27 +108,35 @@ footer a{color:inherit}
   </section>
 
   <section id="app" class="hide">
+    <div class="nav hide" id="adminNav"></div>
+    <div id="toolbar"></div>
     <div class="tabs" id="tabs"></div>
     <div id="list"></div>
   </section>
 
   <footer>Made by <a href="https://www.littlelighthousedigital.co.uk" target="_blank" rel="noopener">Little Lighthouse Digital</a></footer>
 </main>
+<div id="sheetHost"></div>
 <div class="toast" id="toast"></div>
 
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <script>
 const SUPABASE_URL = "https://gviqqwnajwglygwrcwla.supabase.co";
 const SUPABASE_KEY = "sb_publishable_G0tIVFSShm88bctxOeFL1Q_p1xnbIrt";
+const BUCKET = 'sm-media';
 const sb = supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
 const $ = id => document.getElementById(id);
 const show = (id, on=true) => $(id).classList.toggle('hide', !on);
-let posts = [], clients = {}, tab = 'todo', openAsk = null, expanded = new Set();
+
+let me = null, isAdmin = false, posts = [], clients = [], logins = [];
+let tab = 'todo', view = 'posts', clientFilter = '', openAsk = null, expanded = new Set();
+const urlCache = {};
 
 const LABEL = {to_approve:'Needs your OK', changes_requested:'Changes asked for', approved:'Approved', scheduled:'Booked in', posted:'Posted', declined:'Not posting'};
+const ALABEL = {to_approve:'With customer', changes_requested:'Changes asked', approved:'Approved', scheduled:'Booked in', posted:'Posted', declined:'Declined'};
 const NET = {facebook:'Facebook', instagram:'Instagram', tiktok:'TikTok', linkedin:'LinkedIn'};
 
-function toast(msg){const t=$('toast');t.textContent=msg;t.classList.add('show');clearTimeout(t._h);t._h=setTimeout(()=>t.classList.remove('show'),3200)}
+function toast(msg){const t=$('toast');t.textContent=msg;t.classList.add('show');clearTimeout(t._h);t._h=setTimeout(()=>t.classList.remove('show'),3400)}
 function esc(s){return String(s??'').replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]))}
 function when(p){
   const d = new Date(p.post_date+'T'+(p.post_time||'12:00'));
@@ -121,100 +149,266 @@ function bucket(p){
   if (['approved','scheduled'].includes(p.status)) return 'ok';
   return 'done';
 }
+function abucket(p){
+  if (p.status==='changes_requested') return 'act';
+  if (p.status==='to_approve') return 'wait';
+  if (['approved','scheduled'].includes(p.status)) return 'ok';
+  return 'done';
+}
+const clientName = id => (clients.find(c=>c.id===id)||{}).name || '';
 
+/* ---------- images (private storage, signed links) ---------- */
+function isStoragePath(v){ return v && !/^(https?:|data:|previews\/)/.test(v); }
+async function signAll(list){
+  const need = [...new Set(list.map(p=>p.preview_image).filter(v=>isStoragePath(v) && !(urlCache[v] && urlCache[v].exp > Date.now())))];
+  if (!need.length) return;
+  const { data } = await sb.storage.from(BUCKET).createSignedUrls(need, 3600);
+  (data||[]).forEach(d => { if (d.signedUrl) urlCache[d.path] = { url: d.signedUrl, exp: Date.now() + 50*60*1000 }; });
+}
+function imgSrc(v){ if (!v) return ''; if (!isStoragePath(v)) return v; return urlCache[v]?.url || ''; }
+
+async function resizeToJpeg(file, max=1350){
+  const bmp = await createImageBitmap(file);
+  const s = Math.min(1, max / Math.max(bmp.width, bmp.height));
+  const c = document.createElement('canvas'); c.width = Math.round(bmp.width*s); c.height = Math.round(bmp.height*s);
+  c.getContext('2d').drawImage(bmp, 0, 0, c.width, c.height);
+  return await new Promise(r => c.toBlob(r, 'image/jpeg', 0.85));
+}
+async function uploadImage(clientId, blob){
+  const path = `${clientId}/${Date.now()}-${Math.random().toString(36).slice(2,8)}.jpg`;
+  const { error } = await sb.storage.from(BUCKET).upload(path, blob, { contentType:'image/jpeg', upsert:false });
+  if (error) throw error;
+  return path;
+}
+/* one-off: move old public preview images into private storage */
+async function migratePreviews(){
+  const old = posts.filter(p => (p.preview_image||'').startsWith('previews/'));
+  for (const p of old){
+    try{
+      const r = await fetch(p.preview_image); if (!r.ok) continue;
+      const path = await uploadImage(p.client_id, await r.blob());
+      await sb.from('sm_posts').update({ preview_image: path }).eq('id', p.id);
+      p.preview_image = path;
+    }catch(e){ console.warn('migrate', p.id, e); }
+  }
+  if (old.length){ await signAll(posts); render(); }
+}
+
+/* ---------- auth + loading ---------- */
 async function start(){
   const { data:{ session } } = await sb.auth.getSession();
-  sb.auth.onAuthStateChange((ev, s) => { if (ev==='SIGNED_IN' || ev==='SIGNED_OUT') route(s); });
+  sb.auth.onAuthStateChange((ev, s) => { if (ev==='SIGNED_IN' && !me) route(s); if (ev==='SIGNED_OUT'){ me=null; route(null); } });
   route(session);
 }
 async function route(session){
   show('loading', false);
   if (!session){ show('login'); show('app',false); show('noaccess',false); show('signOut',false); return; }
-  show('login', false); show('signOut');
-  history.replaceState(null,'',location.pathname);
-  await load(session);
+  me = session.user; show('login', false); show('signOut');
+  if (location.hash || location.search) history.replaceState(null,'',location.pathname);
+  const a = await sb.rpc('sm_is_admin'); isAdmin = a.data === true;
+  if (isAdmin){ tab = 'act'; }
+  await load();
+  if (isAdmin) migratePreviews();
 }
-async function load(session){
-  const [c, p] = await Promise.all([
-    sb.from('sm_clients').select('id,name'),
-    sb.from('sm_posts').select('id,client_id,title,caption,post_date,post_time,networks,is_video,preview_image,status,needs_consent,consent_given,change_note,change_result').order('post_date').order('post_time')
-  ]);
-  if (c.error || p.error){ toast('Couldn\'t load your posts. Pull down to refresh.'); return; }
-  if (!c.data.length){ $('whoami').textContent = session.user.email; show('noaccess'); show('app',false); return; }
-  clients = Object.fromEntries(c.data.map(x=>[x.id,x.name]));
-  $('hTitle').textContent = c.data.length===1 ? c.data[0].name : 'Your posts';
-  posts = p.data;
-  if (!posts.some(x=>bucket(x)==='todo') && tab==='todo') tab = 'ok';
+async function load(){
+  const q = [
+    sb.from('sm_clients').select('id,name,slug,metricool_blog_id').order('name'),
+    sb.from('sm_posts').select('*').order('post_date').order('post_time')
+  ];
+  if (isAdmin) q.push(sb.from('sm_client_users').select('id,client_id,email,display_name').order('email'));
+  const [c, p, u] = await Promise.all(q);
+  if (c.error || p.error){ toast('Couldn\'t load. Please refresh.'); return; }
+  clients = c.data; posts = p.data; logins = u?.data || [];
+  if (!isAdmin && !clients.length){ $('whoami').textContent = me.email; show('noaccess'); show('app',false); return; }
+  $('hTitle').textContent = isAdmin ? 'Admin' : (clients.length===1 ? clients[0].name : 'Your posts');
+  if (!isAdmin && tab==='todo' && !posts.some(x=>bucket(x)==='todo')) tab = 'ok';
+  await signAll(posts);
   show('app'); render();
 }
 
+/* ---------- rendering ---------- */
 function render(){
+  show('adminNav', isAdmin);
+  if (isAdmin){
+    $('adminNav').innerHTML = [['posts','Posts'],['clients','Clients']].map(([k,l]) => `<button class="tab ${view===k?'on':''}" data-view="${k}">${l}</button>`).join('');
+    if (view==='clients') return renderClients();
+    return renderAdminPosts();
+  }
+  $('toolbar').innerHTML = '';
   const n = k => posts.filter(p=>bucket(p)===k).length;
   $('tabs').innerHTML = [['todo','To check'],['ok','Approved'],['done','Past']].map(([k,l]) =>
     `<button class="tab ${tab===k?'on':''}" data-tab="${k}">${l}<b>${n(k)}</b></button>`).join('');
   const list = posts.filter(p=>bucket(p)===tab);
   if (tab==='done') list.reverse();
-  if (!list.length){
-    $('list').innerHTML = `<div class="panel empty"><div style="font-size:34px">${tab==='todo'?'🎉':'🗓️'}</div><p>${tab==='todo'?'All caught up. Nothing waiting for you right now.':'Nothing here yet.'}</p></div>`;
-    return;
-  }
-  $('list').innerHTML = list.map(card).join('');
+  if (!list.length){ $('list').innerHTML = empty(tab==='todo' ? 'All caught up. Nothing waiting for you right now.' : 'Nothing here yet.', tab==='todo'?'🎉':'🗓️'); return; }
+  $('list').innerHTML = list.map(p=>card(p,false)).join('');
+}
+const empty = (msg, icon='🗓️') => `<div class="panel empty"><div style="font-size:34px">${icon}</div><p>${msg}</p></div>`;
+
+function renderAdminPosts(){
+  $('toolbar').innerHTML = `<div class="bar">
+    <select id="clientSel"><option value="">All clients</option>${clients.map(c=>`<option value="${c.id}" ${clientFilter===c.id?'selected':''}>${esc(c.name)}</option>`).join('')}</select>
+    <button class="btn primary" data-act="new">＋ New post</button></div>`;
+  const mine = posts.filter(p=>!clientFilter || p.client_id===clientFilter);
+  const n = k => mine.filter(p=>abucket(p)===k).length;
+  $('tabs').innerHTML = [['act','Changes asked'],['wait','With customer'],['ok','Approved'],['done','Past']].map(([k,l]) =>
+    `<button class="tab ${tab===k?'on':''}" data-tab="${k}">${l}<b>${n(k)}</b></button>`).join('');
+  const list = mine.filter(p=>abucket(p)===tab);
+  if (tab==='done') list.reverse();
+  if (!list.length){ $('list').innerHTML = empty(tab==='act' ? 'No change requests. Nice.' : 'Nothing here.', tab==='act'?'✅':'🗓️'); return; }
+  $('list').innerHTML = list.map(p=>card(p,true)).join('');
 }
 
-function card(p){
+function card(p, admin){
   const long = (p.caption||'').length > 260 && !expanded.has(p.id);
   const nets = (p.networks||[]).map(n=>NET[n]||n).join(' + ');
   const canAct = ['to_approve','changes_requested'].includes(p.status);
   const canPull = ['approved','scheduled'].includes(p.status);
   let note = '';
-  if (p.status==='changes_requested' && p.change_note) note = `<div class="note"><b>You asked:</b> ${esc(p.change_note)}<br><span class="muted">We'll update it and it'll come back here for you to check.</span></div>`;
+  if (admin && p.status==='changes_requested') note = `<div class="req"><b>${esc(clientName(p.client_id))} asked:</b> ${esc(p.change_note||'(no note)')}</div>`;
+  else if (p.status==='changes_requested' && p.change_note) note = `<div class="note"><b>You asked:</b> ${esc(p.change_note)}<br><span class="muted">We'll update it and it'll come back here for you to check.</span></div>`;
   else if (p.change_result) note = `<div class="note"><b>Updated:</b> ${esc(p.change_result)}</div>`;
-  const consent = p.needs_consent && canAct ? `<label class="consent"><input type="checkbox" data-consent="${p.id}" ${p.consent_given?'checked':''}><span>The dog's owner is happy for this photo to be shared.</span></label>` : '';
-  const ask = openAsk===p.id ? `<div class="ask"><textarea id="ask-${p.id}" placeholder="What would you like changed? e.g. use a different photo, mention our Saturday slots…"></textarea><div class="row" style="margin-top:8px"><button class="btn primary" data-act="send" data-id="${p.id}">Send</button><button class="btn ghost" data-act="cancel">Cancel</button></div></div>` : '';
-  let actions = '';
-  if (canAct && openAsk!==p.id) actions = `<div class="actions"><button class="btn go" data-act="approve" data-id="${p.id}">✓ Approve</button><button class="btn ghost" data-act="ask" data-id="${p.id}">✎ Ask for changes</button></div>`;
-  if (canPull) actions = `<div class="actions"><button class="btn ghost" data-act="ask" data-id="${p.id}">✎ Ask for changes</button><button class="btn ghost" data-act="pull" data-id="${p.id}">↩ Pull back</button></div>`;
-  if (canPull && openAsk===p.id) actions = '';
+  let extra = '', actions = '';
+  if (admin){
+    const consentTxt = p.needs_consent ? (p.consent_given ? ' · ✓ owner consent' : ' · ⚠ consent not ticked') : '';
+    extra = `<div class="counts" style="padding:0 14px 10px">${esc(p.title||'')}${consentTxt}</div>`;
+    actions = `<div class="actions"><button class="btn primary" data-act="edit" data-id="${p.id}">✎ Edit</button></div>`;
+  } else {
+    extra = p.needs_consent && canAct ? `<label class="consent"><input type="checkbox" data-consent="${p.id}" ${p.consent_given?'checked':''}><span>The dog's owner is happy for this photo to be shared.</span></label>` : '';
+    if (openAsk===p.id) extra += `<div class="ask"><textarea id="ask-${p.id}" placeholder="What would you like changed? e.g. use a different photo, mention our Saturday slots…"></textarea><div class="row" style="margin-top:8px"><button class="btn primary" data-act="send" data-id="${p.id}">Send</button><button class="btn ghost" data-act="cancel">Cancel</button></div></div>`;
+    else if (canAct) actions = `<div class="actions"><button class="btn go" data-act="approve" data-id="${p.id}">✓ Approve</button><button class="btn ghost" data-act="ask" data-id="${p.id}">✎ Ask for changes</button></div>`;
+    else if (canPull) actions = `<div class="actions"><button class="btn ghost" data-act="ask" data-id="${p.id}">✎ Ask for changes</button><button class="btn ghost" data-act="pull" data-id="${p.id}">↩ Pull back</button></div>`;
+  }
+  const src = imgSrc(p.preview_image);
   return `<article class="post">
-    <div class="top"><div><div class="when">${when(p)}</div><div class="nets">${esc(nets)}</div></div><span class="pill s-${p.status}">${LABEL[p.status]||p.status}</span></div>
-    ${p.preview_image?`<div class="media"><img src="${esc(p.preview_image)}" alt="${esc(p.title)}" loading="lazy">${p.is_video?'<span class="vid">▶ Video · still shown</span>':''}</div>`:''}
+    <div class="top"><div>${admin?`<div class="client">${esc(clientName(p.client_id))}</div>`:''}<div class="when">${when(p)}</div><div class="nets">${esc(nets)}</div></div><span class="pill s-${p.status}">${(admin?ALABEL:LABEL)[p.status]||p.status}</span></div>
+    ${src?`<div class="media"><img src="${esc(src)}" alt="${esc(p.title)}" loading="lazy">${p.is_video?'<span class="vid">▶ Video · still shown</span>':''}</div>`:''}
     <div class="cap ${long?'clip':''}">${esc(p.caption)}</div>
     ${(p.caption||'').length>260?`<button class="more" data-act="more" data-id="${p.id}">${long?'Show all':'Show less'}</button>`:''}
-    ${note}${consent}${ask}${actions}
+    ${note}${extra}${actions}
   </article>`;
 }
 
+function renderClients(){
+  $('tabs').innerHTML = '';
+  $('toolbar').innerHTML = `<div class="cl"><h3>Add a client</h3><div class="row"><input type="text" id="newClient" placeholder="Business name" style="flex:1"><button class="btn primary" data-act="addclient">Add</button></div></div>`;
+  $('list').innerHTML = clients.map(c => {
+    const ps = posts.filter(p=>p.client_id===c.id);
+    const cnt = k => ps.filter(p=>abucket(p)===k).length;
+    const us = logins.filter(u=>u.client_id===c.id);
+    return `<div class="cl"><h3>${esc(c.name)}</h3>
+      <div class="counts"><b>${cnt('act')}</b> changes asked · <b>${cnt('wait')}</b> with customer · <b>${cnt('ok')}</b> approved</div>
+      <div style="margin-top:10px;font-size:13.5px;font-weight:650">Who can sign in</div>
+      <div>${us.map(u=>`<span class="chip">${esc(u.email)}<button title="Remove" data-act="rmlogin" data-id="${u.id}">×</button></span>`).join('') || '<span class="muted" style="font-size:14px">No one yet</span>'}</div>
+      <div class="row" style="margin-top:8px"><input type="email" id="addemail-${c.id}" placeholder="email@business.co.uk" style="flex:1;padding:9px 10px;border:1px solid #cfc7ba;border-radius:10px;font:inherit"><button class="btn ghost" data-act="addlogin" data-id="${c.id}">Add login</button></div>
+      <div class="row" style="margin-top:10px"><button class="btn ghost" data-act="filter" data-id="${c.id}">See posts</button></div>
+    </div>`;
+  }).join('') || empty('No clients yet.');
+}
+
+/* ---------- admin post editor ---------- */
+let draft = null, newImage = null;
+function openEditor(p){
+  newImage = null;
+  draft = p ? {...p} : { id:'', client_id: clientFilter || clients[0]?.id, title:'', caption:'', post_date: new Date(Date.now()+864e5*3).toISOString().slice(0,10), post_time:'10:00', networks:['facebook'], is_video:false, needs_consent:true, consent_given:false, status:'to_approve', preview_image:null, change_note:null, change_result:null };
+  const src = imgSrc(draft.preview_image);
+  const nets = ['facebook','instagram'];
+  $('sheetHost').innerHTML = `<div class="sheet" id="sheet"><div class="panel">
+    <h2>${p?'Edit post':'New post'}</h2>
+    ${p && p.status==='changes_requested' ? `<div class="req" style="margin:0 0 12px"><b>They asked:</b> ${esc(p.change_note||'')}</div>` : ''}
+    <div class="field"><label>Client</label><select id="eClient">${clients.map(c=>`<option value="${c.id}" ${draft.client_id===c.id?'selected':''}>${esc(c.name)}</option>`).join('')}</select></div>
+    <div class="field"><label>Short title (only you see this)</label><input type="text" id="eTitle" value="${esc(draft.title)}" style="width:100%"></div>
+    <div class="row field"><div><label>Date</label><input type="date" id="eDate" value="${draft.post_date}"></div><div><label>Time</label><input type="time" id="eTime" value="${(draft.post_time||'10:00').slice(0,5)}"></div></div>
+    <div class="field"><label>Post to</label><div class="checks">${nets.map(n=>`<label><input type="checkbox" class="eNet" value="${n}" ${draft.networks?.includes(n)?'checked':''}>${NET[n]}</label>`).join('')}
+      <label><input type="checkbox" id="eVideo" ${draft.is_video?'checked':''}>It's a video</label>
+      <label><input type="checkbox" id="eConsent" ${draft.needs_consent?'checked':''}>Needs owner consent tick</label></div></div>
+    <div class="field"><label>Photo${draft.is_video?' (still for the video)':''}</label>
+      <img class="thumb ${src?'':'hide'}" id="eThumb" src="${esc(src)}" alt="">
+      <input type="file" id="eFile" accept="image/*"></div>
+    <div class="field"><label>Caption</label><textarea id="eCaption" style="min-height:220px">${esc(draft.caption)}</textarea></div>
+    <div class="field"><label>Status</label><select id="eStatus">${Object.entries(ALABEL).map(([k,l])=>`<option value="${k}" ${draft.status===k?'selected':''}>${l}</option>`).join('')}</select></div>
+    ${p && p.status==='changes_requested' ? `<div class="field"><label>What did you change? (the customer sees this)</label><input type="text" id="eResult" style="width:100%" placeholder="e.g. Swapped to the finished photo"></div>` : ''}
+    <div class="row" style="margin-top:6px">
+      ${p && p.status==='changes_requested' ? `<button class="btn go" data-act="savesend">Save & send back to customer</button>` : ''}
+      <button class="btn primary" data-act="save">${p?'Save':'Create & send for approval'}</button>
+      <button class="btn ghost" data-act="close">Cancel</button>
+      ${p?`<button class="btn ghost danger" data-act="delpost" style="margin-left:auto">Delete</button>`:''}
+    </div>
+  </div></div>`;
+  $('eFile').onchange = e => { const f = e.target.files[0]; if (!f) return; newImage = f; const t=$('eThumb'); t.src = URL.createObjectURL(f); t.classList.remove('hide'); };
+}
+function closeEditor(){ $('sheetHost').innerHTML=''; draft=null; newImage=null; }
+async function saveEditor(sendBack){
+  const v = {
+    client_id: $('eClient').value, title: $('eTitle').value.trim(), caption: $('eCaption').value,
+    post_date: $('eDate').value, post_time: $('eTime').value, networks: [...document.querySelectorAll('.eNet:checked')].map(x=>x.value),
+    is_video: $('eVideo').checked, needs_consent: $('eConsent').checked, status: $('eStatus').value, updated_at: new Date().toISOString()
+  };
+  if (!v.post_date || !v.networks.length){ toast('Pick a date and at least one network.'); return false; }
+  if (newImage){ try { v.preview_image = await uploadImage(v.client_id, await resizeToJpeg(newImage)); } catch(e){ toast('Photo upload failed: '+e.message); return false; } }
+  const hist = (draft.history||[]).slice();
+  if (sendBack){
+    v.status = 'to_approve'; v.change_result = ($('eResult')?.value||'').trim() || 'Updated as you asked';
+    hist.push({at:new Date().toISOString(), by:me.email, action:'changes_made', note:v.change_result});
+    if (v.needs_consent) v.consent_given = draft.consent_given;
+  }
+  v.history = hist;
+  let r;
+  if (draft.id) r = await sb.from('sm_posts').update(v).eq('id', draft.id);
+  else { v.id = 'p-' + Date.now().toString(36) + Math.random().toString(36).slice(2,6); v.history = [{at:new Date().toISOString(), by:me.email, action:'created'}]; r = await sb.from('sm_posts').insert(v); }
+  if (r.error){ toast(r.error.message); return false; }
+  toast(sendBack ? 'Sent back to the customer ✓' : 'Saved ✓');
+  closeEditor(); await load(); return true;
+}
+
+/* ---------- customer actions ---------- */
 async function rpc(fn, args, okMsg){
   const { error } = await sb.rpc(fn, args);
   if (error){ toast(error.message.replace(/^.*?: /,'')); return false; }
   if (okMsg) toast(okMsg);
-  const { data:{ session } } = await sb.auth.getSession();
-  await load(session); return true;
+  await load(); return true;
+}
+function confirmTwice(btn, label, again){
+  if (btn.dataset.sure) return true;
+  btn.dataset.sure = '1'; btn.disabled = false; btn.textContent = again;
+  setTimeout(()=>{ if(btn.isConnected){ delete btn.dataset.sure; btn.textContent=label; } }, 4000);
+  return false;
 }
 
 document.addEventListener('click', async e => {
-  const t = e.target.closest('[data-tab],[data-act]'); if (!t) return;
+  const t = e.target.closest('[data-tab],[data-act],[data-view]'); if (!t) return;
+  if (t.dataset.view){ view = t.dataset.view; render(); return; }
   if (t.dataset.tab){ tab = t.dataset.tab; openAsk=null; render(); return; }
   const id = t.dataset.id, act = t.dataset.act;
   if (act==='more'){ expanded.has(id)?expanded.delete(id):expanded.add(id); render(); return; }
   if (act==='ask'){ openAsk = id; render(); setTimeout(()=>$('ask-'+id)?.focus(),30); return; }
   if (act==='cancel'){ openAsk = null; render(); return; }
+  if (act==='new'){ openEditor(null); return; }
+  if (act==='edit'){ openEditor(posts.find(p=>p.id===id)); return; }
+  if (act==='close'){ closeEditor(); return; }
+  if (act==='filter'){ clientFilter = id; view='posts'; render(); return; }
   t.disabled = true;
-  if (act==='approve') await rpc('sm_approve',{p_id:id},'Approved 👍 We\'ll book it in.');
-  if (act==='pull'){ if (confirmPull(t)) await rpc('sm_unapprove',{p_id:id},'Pulled back. It won\'t go out until you approve it again.'); else t.disabled=false; }
-  if (act==='send'){
-    const note = $('ask-'+id).value;
-    if (await rpc('sm_request_changes',{p_id:id,p_note:note},'Thanks, we\'ll make those changes.')) openAsk=null, render();
-    else t.disabled=false;
-  }
+  try{
+    if (act==='approve') await rpc('sm_approve',{p_id:id},'Approved 👍 We\'ll book it in.');
+    if (act==='pull'){ if (confirmTwice(t,'↩ Pull back','Tap again to pull back')) await rpc('sm_unapprove',{p_id:id},'Pulled back. It won\'t go out until you approve it again.'); return; }
+    if (act==='send'){ if (await rpc('sm_request_changes',{p_id:id,p_note:$('ask-'+id).value},'Thanks, we\'ll make those changes.')){ openAsk=null; render(); } }
+    if (act==='save') await saveEditor(false);
+    if (act==='savesend') await saveEditor(true);
+    if (act==='delpost'){ if (confirmTwice(t,'Delete','Tap again to delete')){ const r = await sb.from('sm_posts').delete().eq('id', draft.id); if (r.error) toast(r.error.message); else { toast('Deleted'); closeEditor(); await load(); } } return; }
+    if (act==='addclient'){
+      const name = $('newClient').value.trim(); if (!name) return;
+      const slug = name.toLowerCase().replace(/&/g,'and').replace(/[^a-z0-9]+/g,'-').replace(/^-|-$/g,'');
+      const r = await sb.from('sm_clients').insert({ name, slug }); if (r.error) toast(r.error.message); else { toast('Client added'); await load(); }
+    }
+    if (act==='addlogin'){
+      const email = $('addemail-'+id).value.trim().toLowerCase(); if (!/^\S+@\S+\.\S+$/.test(email)){ toast('That email doesn\'t look right'); return; }
+      const r = await sb.from('sm_client_users').insert({ client_id:id, email }); if (r.error) toast(r.error.message.includes('duplicate')?'Already added':r.error.message); else { toast('Login added. They can sign in now.'); await load(); }
+    }
+    if (act==='rmlogin'){ if (confirmTwice(t,'×','Sure?')){ const r = await sb.from('sm_client_users').delete().eq('id', id); if (r.error) toast(r.error.message); else await load(); } return; }
+  } finally { if (t.isConnected) t.disabled = false; }
 });
-function confirmPull(btn){
-  if (btn.dataset.sure) return true;
-  btn.dataset.sure = '1'; btn.disabled = false; btn.textContent = 'Tap again to pull back';
-  setTimeout(()=>{ if(btn.isConnected){ delete btn.dataset.sure; btn.textContent='↩ Pull back'; } }, 4000);
-  return false;
-}
 document.addEventListener('change', async e => {
+  if (e.target.id==='clientSel'){ clientFilter = e.target.value; render(); return; }
   const id = e.target.dataset.consent; if (!id) return;
   await rpc('sm_set_consent',{p_id:id,p_ok:e.target.checked});
 });
@@ -222,7 +416,7 @@ $('loginForm').addEventListener('submit', async e => {
   e.preventDefault();
   const email = $('email').value.trim(); if (!email) return;
   $('sendBtn').disabled = true;
-  const { error } = await sb.auth.signInWithOtp({ email, options:{ emailRedirectTo: location.origin + location.pathname, shouldCreateUser: true } });
+  const { error } = await sb.auth.signInWithOtp({ email, options:{ emailRedirectTo: location.origin + location.pathname } });
   $('sendBtn').disabled = false;
   if (error){ toast(error.message); return; }
   show('sent');
