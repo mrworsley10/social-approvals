@@ -18,7 +18,9 @@ gate.innerHTML = `<style>
 #llGate .box{background:#fff;border:1px solid #D5DDE5;border-radius:16px;padding:26px;max-width:420px;width:100%}
 #llGate h2{font-family:"Bebas Neue",Impact,sans-serif;font-weight:400;font-size:34px;margin:6px 0 4px;letter-spacing:.02em}
 #llGate p{margin:0 0 14px;color:#5E6A76}
-#llGate input{width:100%;font:inherit;padding:11px 14px;border:1px solid #D5DDE5;border-radius:999px}
+#llGate,#llGate *{color-scheme:light}
+#llGate input{width:100%;font:inherit;padding:11px 14px;border:1px solid #D5DDE5;border-radius:999px;background:#fff;color:#1E2328;-webkit-text-fill-color:#1E2328}
+#llGate input::placeholder{color:#8A96A3;-webkit-text-fill-color:#8A96A3}
 #llGate button{margin-top:12px;font:inherit;font-weight:800;border:0;border-radius:999px;padding:11px 18px;background:#4E7294;color:#fff;cursor:pointer;width:100%}
 #llGate button[disabled]{opacity:.6}
 #llGate .brand{display:flex;gap:10px;align-items:center;font-weight:800;font-size:13px;color:#5E6A76}
