@@ -3,6 +3,8 @@
 const SUPABASE_URL = "https://gviqqwnajwglygwrcwla.supabase.co";
 const SUPABASE_KEY = "sb_publishable_G0tIVFSShm88bctxOeFL1Q_p1xnbIrt";
 const sb = supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
+/* Instant AI is off for now: "Ask for changes" is saved and Claude makes the change on the next scheduled run. Set to true once ANTHROPIC_API_KEY is added in Supabase. */
+const AI_INSTANT = false;
 const LS = (()=>{ try{ return window.localStorage; }catch(e){ return null; } })();
 
 let readyResolve; const ready = new Promise(r => readyResolve = r);
@@ -215,7 +217,7 @@ const downloads = { async save({ filename, data }){ const b = data instanceof Bl
 window.claude = { use: async name => {
   await ready;
   if (name === 'db') return db;
-  if (name === 'sample') return sample;
+  if (name === 'sample') return AI_INSTANT ? sample : null;
   if (name === 'user') return user;
   if (name === 'downloads') return downloads;
   return null;   // mcp etc: Drive and Metricool are handled by the scheduled tasks
