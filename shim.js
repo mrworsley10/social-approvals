@@ -311,6 +311,12 @@ function settingsForm(c){
     <div style="display:flex;flex-wrap:wrap;gap:16px">${chk('noPrices','No prices in posts')}${chk('noClosing','Never sound like a closing-down sale', true)}${chk('consent','Ask for owner/customer consent on photos')}</div>
     ${f('consentText','Consent box wording','e.g. The customer is happy for this photo to go online')}
     <label class="field">House rules for Claude (tone, products, hashtags; leave blank for the standard rules)<textarea data-set="houseRules" style="min-height:140px">${v('houseRules')}</textarea></label>
+    <div class="field" style="margin-top:6px">Automatic drafts</div>
+    <div style="display:flex;flex-wrap:wrap;gap:16px;align-items:flex-end">${chk('autoDraft','Claude drafts posts every Monday and Thursday')}
+      <label class="field" style="flex:0 1 160px">Posts each time<input type="number" min="1" max="3" data-set="postsPerRun" value="${v('postsPerRun')||2}"></label>
+      <label class="field" style="flex:0 1 200px">Max posts a month (blank = no limit)<input type="number" min="1" max="200" data-set="monthlyLimit" value="${v('monthlyLimit')}" placeholder="e.g. 20 on Metricool Free"></label>
+      <label class="field" style="flex:0 1 200px">Don't draft before<input type="date" data-set="draftFrom" value="${v('draftFrom')}"></label></div>
+    <label class="field">What to post about, and what to avoid (used for drafts)<textarea data-set="draftingNotes" style="min-height:110px" placeholder="e.g. Mostly real customer cakes and behind-the-scenes; seasonal bakes; never mention competitors">${v('draftingNotes')}</textarea></label>
     <div class="actions"><button class="btn small primary" data-adm="savesettings" data-id="${c.id}">Save settings</button><button class="btn small ghost" data-adm="settings" data-id="${c.id}">Close</button></div>
   </div>`;
 }
@@ -370,6 +376,7 @@ document.addEventListener('click', async ev => {
     box.querySelectorAll('[data-set]').forEach(i => { const k = i.dataset.set;
       if (k === '_metricool'){ metricool = i.value.trim() || null; return; }
       if (i.type === 'checkbox') s[k] = i.checked;
+      else if (i.type === 'number') { if (i.value === '') delete s[k]; else s[k] = Number(i.value); }
       else if (k === 'banned') s[k] = i.value.split(',').map(x => x.trim()).filter(Boolean);
       else { const val = i.value.trim(); if (val) s[k] = val; else delete s[k]; } });
     if (s.address && !s.addressMatch) s.addressMatch = s.address.split(',')[0].replace(/^\d+\s*/, '').trim();
