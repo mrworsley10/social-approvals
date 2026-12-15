@@ -460,7 +460,7 @@ const isAdm=()=>!window.__sm||!!(window.__sm.ctx.isAdmin&&!window.__sm.ctx.previ
   function fmtTime(t){ if(!t) return ""; const [h,mi]=t.split(":").map(Number); const ap=h>=12?"pm":"am"; const hh=((h+11)%12)+1; return hh+(mi?":"+String(mi).padStart(2,"0"):"")+ap; }
 
   const state={ sugg:{}, suggesting:false, savingAll:false, renaming:null, renameBusy:false, libAll:false, previewing:new Set(), thumbs:{}, tweak:null, review:{on:false,idx:0}, drive:{files:[],loaded:false,loading:false,error:""}, driveOk:false, picking:null, pickQuery:"", insights:null, posts:[], ideas:[], themes:[], groups:[], period:30, stats:{fb:[],ig:[],loaded:false,loading:false,error:"",loadedAt:0}, sharing:new Set(), sample:null, drafting:false, loaded:false, tab:"plan", month:today.getMonth(), year:today.getFullYear(), selDay:null,
-    editing:null, changing:null, open:new Set(), creating:null, canWrite:true, db:null, mcp:null, busy:new Map(), clips:[], clipJob:null, clipOpen:null };
+    editing:null, changing:null, open:new Set(), creating:null, canWrite:true, db:null, mcp:null, busy:new Map(), clips:[], clipJob:null, clipOpen:null, reelAsks:[], reelAskBusy:false };
 
   function toast(msg,undo){ const t=$("#toast"); toast._undo=undo||null;
     t.innerHTML=`<span>${esc(msg)}</span>${undo?`<button type="button" class="toast-undo" data-act="undo">Undo</button>`:""}`; t.hidden=false;
@@ -1033,6 +1033,7 @@ Post date: ${fmtDate(date)}${themes.length?`\nThemes the business is focusing on
     }
     { const nf=freshFiles().length; if(nf&&state.canWrite){ const nv=freshFiles().filter(f=>f.kind==="video").length;
       items.unshift({icon:"🆕",text:`${nf} new ${nv===nf?(nf===1?"video":"videos"):nv?"photos and videos":(nf===1?"photo":"photos")} in Drive: write a post`,attrs:`data-act="gofresh"`}); } }
+    { const open=state.reelAsks.filter(r=>r.status==="requested").length; if(open&&window.__sm&&isAdm()) items.unshift({icon:"🎬",text:`${open} reel request${open===1?"":"s"} waiting`,attrs:`data-act="go" data-tab="photos"`}); }
     { const mu=musicAlert(); if(mu&&state.canWrite) items.push({icon:"🎵",text:mu,attrs:`data-act="openmusic"`}); }
     if(state.drive.loaded){ const n=state.drive.files.filter(needsName).length;
       if(n) items.push({icon:"✏️",text:`${n} photo${n===1?"":"s"} in Drive still need${n===1?"s":""} a proper name`,attrs:`data-act="go" data-tab="photos"`}); }
@@ -1143,6 +1144,49 @@ Reply with the name only: no file extension, no quotation marks, no full stop.`;
         ${editing||!state.canWrite||!state.mcp?"":`<button class="btn small" data-act="rename" data-f="${esc(f.id)}" aria-label="${isCamera(f.name)?"Name this photo":"Rename this photo"}">✏️<span class="rn-label"> ${isCamera(f.name)?"Name it":"Rename"}</span></button>`}</div>`; }).join("")}</div>`;
     return h;
   }
+  /* ---------- Reel requests: customers may ask for one reel a week; admins make it ---------- */
+  const REEL_DAYS=7;
+  const REEL_STATUS={requested:"Waiting",working:"Being made",done:"Ready",declined:"Not this time"};
+  function reelNextAsk(){ const last=state.reelAsks.find(r=>r.status!=="declined"); if(!last) return null;
+    const t=Date.parse(last.askedAt)+REEL_DAYS*864e5; return t>Date.now()?new Date(t):null; }
+  const fmtDay=d=>d.toLocaleDateString("en-GB",{weekday:"short",day:"numeric",month:"short"});
+  function reelAskHTML(){
+    if(!window.__sm||!state.canWrite) return "";
+    const admin=isAdm(); const list=state.reelAsks;
+    if(admin){
+      const open=list.filter(r=>r.status==="requested"||r.status==="working"), recent=list.filter(r=>r.status==="done"||r.status==="declined").slice(0,3);
+      if(!open.length&&!recent.length) return "";
+      const row=r=>`<div class="lib-row"><div class="pick-text" style="flex:1;min-width:0">
+          <span class="pick-name">${esc(r.note||"(no details)")}</span>
+          <span class="when-tag">${esc(REEL_STATUS[r.status]||r.status)} · asked ${esc(fmtDay(new Date(r.askedAt)))}${r.askedBy?` by ${esc(r.askedBy)}`:""}</span></div>
+          ${r.status==="requested"?`<button class="btn small" data-reelask="working" data-id="${esc(r._id)}">Start</button>`:""}
+          ${r.status==="requested"||r.status==="working"?`<button class="btn small ok" data-reelask="done" data-id="${esc(r._id)}">Done</button><button class="btn small ghost" data-reelask="declined" data-id="${esc(r._id)}">Decline</button>`:""}</div>`;
+      return `<div class="list-head" style="margin-top:12px"><h2>🎬 Reel requests</h2><span class="note">From the customer: one a week. Clip their videos below, then ask Claude to make the reel.</span></div>
+        <div class="lib">${open.map(row).join("")||`<div class="note">Nothing waiting.</div>`}${recent.length?`<p class="note" style="margin:4px 0 0">Recent</p>${recent.map(row).join("")}`:""}</div>`;
+    }
+    const next=reelNextAsk(); const latest=list[0];
+    let h=`<div class="list-head" style="margin-top:12px"><h2>🎬 Ask for a reel</h2><span class="note">Once a week you can ask us for a short video reel, made from your grooming videos.</span></div><div class="panel clipbox">`;
+    if(latest) h+=`<p style="margin:0"><strong>Your last request:</strong> ${esc(latest.note||"")}<br><span class="when-tag">${esc(REEL_STATUS[latest.status]||latest.status)} · asked ${esc(fmtDay(new Date(latest.askedAt)))}${latest.doneNote?` · ${esc(latest.doneNote)}`:""}</span></p>`;
+    if(next) h+=`<p class="note" style="margin:0">You've used this week's reel. You can ask for the next one from ${esc(fmtDay(next))}.</p>`;
+    else h+=`<label class="field">Which dog, and what should the reel show?<textarea id="reelAskNote" rows="3" maxlength="500" placeholder="e.g. Heidi from bath time to her finished teddy-bear look. The videos are in our Drive folder."></textarea></label>
+      <div class="actions"><button class="btn primary" data-reelask="ask" ${state.reelAskBusy?"disabled":""}>${state.reelAskBusy?"Sending…":"Send request"}</button></div>`;
+    return h+`</div>`;
+  }
+  document.addEventListener("click",async ev=>{ const b=ev.target.closest&&ev.target.closest("[data-reelask]"); if(!b||!state.db) return;
+    const a=b.dataset.reelask;
+    if(a==="ask"){
+      if(reelNextAsk()){ toast("You've already asked for this week's reel."); return; }
+      const note=($("#reelAskNote")?.value||"").trim(); if(note.length<5){ toast("Tell us which dog and what the reel should show."); return; }
+      state.reelAskBusy=true; render();
+      try{ await state.db.collection("reelasks").add({note,status:"requested",askedAt:new Date().toISOString(),askedBy:(window.__sm.ctx.user&&window.__sm.ctx.user.email)||""}); toast("Thanks! Your reel request has been sent."); }
+      catch(e){ toast("Couldn't send it: "+(e.message||e)); }
+      state.reelAskBusy=false; render(); return;
+    }
+    if(!isAdm()) return;
+    const id=b.dataset.id; const patch={status:a,[a+"At"]:new Date().toISOString()};
+    if(a==="declined"){ if(b.dataset.sure!=="1"){ b.dataset.sure="1"; b.textContent="Sure?"; setTimeout(()=>{ if(b.isConnected){ b.dataset.sure=""; b.textContent="Decline"; } },3000); return; } }
+    try{ await state.db.doc("reelasks/"+id).update(patch); toast(a==="done"?"Marked as ready.":a==="working"?"Marked as being made.":"Declined. They can ask again straight away."); }catch(e){ toast("Couldn't update it: "+(e.message||e)); } });
+
   /* ---------- Clip a long video (cut on this device, clips saved per dog) ---------- */
   function clipFiles(){
     return state.clips.map(c=>({id:"upv-"+c.key,name:c.name,folder:"Clips › "+c.folder,created:c.createdAt||"",kind:"video",size:c.size||0,url:c.url,clip:true}));
@@ -1278,7 +1322,7 @@ Reply with the name only: no file extension, no quotation marks, no full stop.`;
       const past=sorted().filter(p=>!isUpcoming(p)).reverse();
       if(past.length) h+=`<details class="panel" id="pastBox" ${state.pastOpen?"open":""}><summary class="note" style="cursor:pointer;font-weight:800">Earlier posts (${past.length})</summary><div class="list" style="margin-top:12px">${past.map(postHTML).join("")}</div></details>`;
     }
-    if(state.tab==="photos") h+=clipperHTML()+libraryHTML();
+    if(state.tab==="photos") h+=reelAskHTML()+clipperHTML()+libraryHTML();
     area.innerHTML=h;
   }
 
@@ -1908,6 +1952,7 @@ Reply with the caption only: no title, no quotation marks, no notes.`;
       state.drive.files=(x.files||[]).map(f=>({...f,url:`https://drive.google.com/file/d/${f.id}/view?usp=drivesdk`}));
       state.music={loaded:true,files:x.music||[]}; state.drive.loaded=true; state.driveOk=true; state.driveListAt=x.at||null;
       state.drive.files.forEach(f=>{ if(f.kind==="video"&&!state.thumbs[f.id]) state.thumbs[f.id]={status:"video"}; }); mergeClips(); render(); },()=>{});
+    db.collection("reelasks").onSnapshot(snap=>{ state.reelAsks=snap.docs.map(d=>({...d.data(),_id:d.id})).sort((a,b)=>String(b.askedAt).localeCompare(String(a.askedAt))); render(); },()=>{});
     db.collection("clips").onSnapshot(snap=>{ state.clips=snap.docs.map(d=>({...d.data(),_id:d.id})).filter(c=>c&&c.url); mergeClips(); render(); },()=>{});
     db.doc("meta/drive").onSnapshot(d=>{ state.dismissed=new Set((d.exists&&d.data().ignored)||[]); render(); },()=>{});
     db.collection("thumbs").onSnapshot(snap=>{ const got=[];
