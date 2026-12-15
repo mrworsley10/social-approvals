@@ -134,25 +134,31 @@
   /* ---------- 3. record ---------- */
   /* Call prepare() straight from the tap on "Clip it": phones only allow sound to play
      (and so be recorded) from a video and audio set up during a tap. */
-  function prepare(file){
+  /* For several videos, make one audioContext() during the tap and pass it to every prepare(). */
+  function audioContext(){
+    try{ const AC = window.AudioContext || window.webkitAudioContext; if (!AC) return null; const c = new AC(); c.resume().catch(() => {}); return c; }catch(e){ return null; }
+  }
+  function prepare(file, sharedCtx){
     const url = URL.createObjectURL(file);
     const v = makeVideo(url, false);
-    let ctx = null, dest = null;
+    v.preload = 'metadata';
+    let ctx = sharedCtx || null, dest = null;
     try{
-      const AC = window.AudioContext || window.webkitAudioContext;
-      if (AC){ ctx = new AC(); const src = ctx.createMediaElementSource(v); dest = ctx.createMediaStreamDestination(); src.connect(dest); ctx.resume().catch(() => {}); }
-    }catch(e){ ctx = null; dest = null; }
+      if (!ctx) ctx = audioContext();
+      if (ctx){ const src = ctx.createMediaElementSource(v); dest = ctx.createMediaStreamDestination(); src.connect(dest); }
+    }catch(e){ dest = null; }
     const unlocked = v.play().then(() => { v.pause(); return true; }).catch(() => false);
-    return { url, v, ctx, dest, unlocked, sound: !!dest };
+    return { url, v, ctx, dest, unlocked, sound: !!dest, ownCtx: !sharedCtx };
   }
   function release(p){
     if (!p) return;
     try{ p.v.pause(); p.v.removeAttribute('src'); p.v.load(); p.v.remove(); }catch(e){}
     try{ URL.revokeObjectURL(p.url); }catch(e){}
-    try{ p.ctx && p.ctx.close(); }catch(e){}
+    try{ p.ownCtx && p.ctx && p.ctx.close(); }catch(e){}
   }
   async function record(p, seg, onProgress, signal){
     const v = p.v;
+    if (v.preload !== 'auto'){ v.preload = 'auto'; if (v.readyState < 2) v.load(); }
     await ready(v);
     if (!(await p.unlocked)){ v.muted = true; p.sound = false; }   // this device wouldn't let it play with sound
     if (p.ctx && p.ctx.state === 'suspended') await p.ctx.resume().catch(() => {});
@@ -223,5 +229,5 @@
   }
   function baseName(name){ return String(name || 'Video').replace(/\.[A-Za-z0-9]{2,5}$/, '').trim() || 'Video'; }
 
-  window.__clipper = { supported, pickMime, analyse, choose, howMany, prepare, record, release, guessFolder, baseName, CLIP, sleep };
+  window.__clipper = { supported, pickMime, analyse, choose, howMany, audioContext, prepare, record, release, guessFolder, baseName, CLIP, sleep };
 })();

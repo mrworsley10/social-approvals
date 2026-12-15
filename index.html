@@ -1203,13 +1203,13 @@ Reply with the name only: no file extension, no quotation marks, no full stop.`;
     const j=state.clipJob;
     let h=`<div class="list-head" style="margin-top:12px"><h2>✂️ Clip a long video</h2><span class="note">Pick a long video. The app finds the best ${C.CLIP}-second moments and saves them as clips in a folder you name (a dog, a product, an event…).</span></div><div class="panel clipbox">`;
     if(!C.supported()) h+=`<p class="note" style="margin:0">This browser can't make clips. Try Safari or Chrome on an up-to-date phone or computer.</p>`;
-    else if(!j) h+=`<div class="actions"><label class="btn primary file-btn">🎬 Choose a long video<input type="file" accept="video/*" data-clipfile></label></div>
+    else if(!j) h+=`<div class="actions"><label class="btn primary file-btn">🎬 Choose long videos<input type="file" accept="video/*" multiple data-clipfile></label></div>
       <p class="note" style="margin:0">Any length or size is fine: the cutting happens on this ${/Mobi|iPhone|Android/i.test(navigator.userAgent)?"phone":"computer"}, so nothing big is uploaded. Only the finished clips are saved.</p>`;
-    else if(!j.busy){ const base=C.baseName(j.file.name);
-      h+=`<p style="margin:0"><strong>${esc(j.file.name)}</strong> <span class="note">· ${(j.file.size/1e6).toFixed(0)} MB</span></p>
+    else if(!j.busy){ const base=C.baseName(j.files[0].name);
+      h+=`<div style="margin:0">${j.files.map(f=>`<div><strong>${esc(f.name)}</strong> <span class="note">· ${(f.size/1e6).toFixed(0)} MB</span></div>`).join("")}</div>
       <label class="field">Folder name for the clips (e.g. the dog's name or what it's about)<input type="text" id="clipFolder" maxlength="40" value="${esc(j.folder)}" data-clipfolder></label>
       <div class="actions"><button class="btn primary" data-clip="go">✂️ Clip it</button><button class="btn ghost" data-clip="cancel">Cancel</button></div>
-      <p class="note" style="margin:0">Clips are named “${esc(base)} part 1”, “part 2” and so on. Keep this screen open while it works: about 15 seconds per clip.</p>`; }
+      <p class="note" style="margin:0">Clips are named after each video: “${esc(base)} part 1”, “part 2” and so on. ${j.files.length>1?`All ${j.files.length} videos' clips go in the same folder. `:""}Keep this screen open while it works: about 15 seconds per clip.</p>`; }
     else h+=`<p id="clipMsg" class="busy" style="margin:0">${esc(j.stage||"Working…")}</p>
       <div class="clipbar" role="progressbar" aria-label="Clipping progress"><span id="clipBar" style="width:${Math.round((j.pct||0)*100)}%"></span></div>
       <p class="note" style="margin:0">Keep this screen open until it's finished.${j.saved?` ${j.saved} clip${j.saved===1?"":"s"} saved so far.`:""}</p>
@@ -1234,44 +1234,57 @@ Reply with the name only: no file extension, no quotation marks, no full stop.`;
     const b=$("#clipBar"); if(b) b.style.width=Math.round(p*100)+"%"; const m=$("#clipMsg"); if(m&&msg) m.textContent=msg; }
   async function runClip(){
     const C=window.__clipper, j=state.clipJob; if(!C||!j||j.busy) return;
-    const fi=$("#clipFolder"); const folder=((fi&&fi.value)||j.folder||"").trim().replace(/[\/\\]+/g," ").slice(0,40)||C.guessFolder(j.file.name);
+    const fi=$("#clipFolder"); const folder=((fi&&fi.value)||j.folder||"").trim().replace(/[\/\\]+/g," ").slice(0,40)||C.guessFolder(j.files[0].name);
     j.folder=folder;
-    const prep=C.prepare(j.file);              /* must run during the tap so sound can be recorded */
+    /* must run during the tap so sound can be recorded from every video */
+    const actx=C.audioContext(); const preps=j.files.map(f=>C.prepare(f,actx));
     const ac=new AbortController(); j.ac=ac; j.busy=true; j.saved=0; j.pct=0; j.stage="Looking for the best moments…"; render();
     let lock=null; try{ lock=navigator.wakeLock?await navigator.wakeLock.request("screen"):null; }catch(_){}
     const leave=e=>{ e.preventDefault(); e.returnValue=""; }; window.addEventListener("beforeunload",leave);
-    const base=C.baseName(j.file.name);
-    const prevParts=state.clips.filter(c=>c.source===j.file.name&&c.folder===folder).map(c=>c.part||0);
-    let part=prevParts.length?Math.max(...prevParts):0;
+    const V=j.files.length; let failed=[];
     try{
-      const a=await C.analyse(j.file,p=>clipProg(p*0.2,"Looking for the best moments…"),ac.signal);
-      const segs=C.choose(a); const n=segs.length;
-      for(let i=0;i<n;i++){
-        const s=segs[i];
-        clipProg(0.2+0.8*i/n,`Making clip ${i+1} of ${n}…`);
-        const r=await C.record(prep,s,p=>clipProg(0.2+0.8*(i+p*0.9)/n),ac.signal);
-        clipProg(0.2+0.8*(i+0.9)/n,`Saving clip ${i+1} of ${n}…`);
-        part++; const name=`${base} part ${part}.${r.ext}`;
-        const up=await window.__sm.upload(new File([r.blob],name,{type:r.type}));
-        const m=String(up.url).match(/\/([0-9a-f]{32})\.\w+$/); const key=m?m[1]:String(up.id).replace(/^upv?-/,"");
-        if(r.thumb){ state.thumbs["upv-"+key]={status:"ok",url:r.thumb}; try{ await state.db.doc("thumbs/upv-"+key).set({url:r.thumb,createdAt:new Date().toISOString(),name}); }catch(_){} }
-        await state.db.doc("clips/"+key).set({key,name,folder,source:j.file.name,part,start:s.start,end:s.end,url:up.url,size:r.blob.size,width:r.width,height:r.height,sound:r.sound,createdAt:new Date().toISOString()});
-        j.saved++;
+      for(let v=0;v<V;v++){
+        const file=j.files[v], prep=preps[v], base=C.baseName(file.name);
+        const tag=V>1?`Video ${v+1} of ${V}: `:"";
+        const span=1/V, off=v/V;
+        const prevParts=state.clips.filter(c=>c.source===file.name&&c.folder===folder).map(c=>c.part||0);
+        let part=prevParts.length?Math.max(...prevParts):0;
+        try{
+          const a=await C.analyse(file,p=>clipProg(off+span*p*0.2,tag+"Looking for the best moments…"),ac.signal);
+          const segs=C.choose(a); const n=segs.length;
+          for(let i=0;i<n;i++){
+            const s=segs[i];
+            clipProg(off+span*(0.2+0.8*i/n),`${tag}Making clip ${i+1} of ${n}…`);
+            const r=await C.record(prep,s,p=>clipProg(off+span*(0.2+0.8*(i+p*0.9)/n)),ac.signal);
+            clipProg(off+span*(0.2+0.8*(i+0.9)/n),`${tag}Saving clip ${i+1} of ${n}…`);
+            part++; const name=`${base} part ${part}.${r.ext}`;
+            const up=await window.__sm.upload(new File([r.blob],name,{type:r.type}));
+            const m=String(up.url).match(/\/([0-9a-f]{32})\.\w+$/); const key=m?m[1]:String(up.id).replace(/^upv?-/,"");
+            if(r.thumb){ state.thumbs["upv-"+key]={status:"ok",url:r.thumb}; try{ await state.db.doc("thumbs/upv-"+key).set({url:r.thumb,createdAt:new Date().toISOString(),name}); }catch(_){} }
+            await state.db.doc("clips/"+key).set({key,name,folder,source:file.name,part,start:s.start,end:s.end,url:up.url,size:r.blob.size,width:r.width,height:r.height,sound:r.sound,createdAt:new Date().toISOString()});
+            j.saved++;
+          }
+        }catch(e){ if(e&&e.stopped) throw e; failed.push(`${file.name} (${(e&&e.message)||e})`); }
+        C.release(prep); preps[v]=null;
       }
       state.clipOpen=folder;
-      toast(`✂️ ${n} clip${n===1?"":"s"} saved in the ${folder} folder.`);
+      if(failed.length) toast(`${j.saved} clip${j.saved===1?"":"s"} saved. Couldn't clip: ${failed.join("; ")}`);
+      else toast(`✂️ ${j.saved} clip${j.saved===1?"":"s"} saved in the ${folder} folder.`);
     }catch(e){
       if(e&&e.stopped) toast(j.saved?`Stopped. ${j.saved} clip${j.saved===1?"":"s"} saved.`:"Stopped.");
       else toast("Clipping didn't work: "+((e&&e.message)||e));
     }finally{
-      C.release(prep); window.removeEventListener("beforeunload",leave); try{ lock&&lock.release(); }catch(_){}
+      preps.forEach(p=>p&&C.release(p)); try{ actx&&actx.close(); }catch(_){}
+      window.removeEventListener("beforeunload",leave); try{ lock&&lock.release(); }catch(_){}
       state.clipJob=null; render();
     }
   }
   document.addEventListener("change",ev=>{ const inp=ev.target.closest&&ev.target.closest("[data-clipfile]"); if(!inp) return;
-    const file=inp.files&&inp.files[0]; inp.value=""; if(!file) return;
-    if(!/^video\//.test(file.type)&&!/\.(mp4|mov|m4v|webm)$/i.test(file.name)){ toast("That doesn't look like a video."); return; }
-    state.clipJob={file,folder:window.__clipper.guessFolder(file.name)}; render(); });
+    const all=[...(inp.files||[])]; inp.value=""; if(!all.length) return;
+    const files=all.filter(f=>/^video\//.test(f.type)||/\.(mp4|mov|m4v|webm)$/i.test(f.name));
+    if(!files.length){ toast("Those don't look like videos."); return; }
+    if(files.length<all.length) toast(`Skipped ${all.length-files.length} file${all.length-files.length===1?"":"s"} that aren't videos.`);
+    state.clipJob={files,folder:window.__clipper.guessFolder(files[0].name)}; render(); });
   document.addEventListener("input",ev=>{ if(ev.target.matches&&ev.target.matches("[data-clipfolder]")&&state.clipJob) state.clipJob.folder=ev.target.value; });
   document.addEventListener("toggle",ev=>{ const d=ev.target; if(!d.matches||!d.matches("[data-clipfold]")) return; if(d.open) state.clipOpen=d.dataset.clipfold; else if(state.clipOpen===d.dataset.clipfold) state.clipOpen=null; },true);
   document.addEventListener("click",async ev=>{ const b=ev.target.closest&&ev.target.closest("[data-clip]"); if(!b) return;
