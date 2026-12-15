@@ -1150,6 +1150,8 @@ Reply with the name only: no file extension, no quotation marks, no full stop.`;
   function reelNextAsk(){ const last=state.reelAsks.find(r=>r.status!=="declined"); if(!last) return null;
     const t=Date.parse(last.askedAt)+REEL_DAYS*864e5; return t>Date.now()?new Date(t):null; }
   const fmtDay=d=>d.toLocaleDateString("en-GB",{weekday:"short",day:"numeric",month:"short"});
+  const NAME_OK={yes:"✅ Owner happy for the dog's name to be used",no:"⚠️ Don't use the dog's name",na:"Not about a dog"};
+  const nameOkTag=r=>r.nameOk?NAME_OK[r.nameOk]||"":"⚠️ Not asked whether the dog's name can be used: check before posting";
   function reelAskHTML(){
     if(!window.__sm||!state.canWrite) return "";
     const admin=isAdm(); const list=state.reelAsks;
@@ -1158,7 +1160,8 @@ Reply with the name only: no file extension, no quotation marks, no full stop.`;
       if(!open.length&&!recent.length) return "";
       const row=r=>`<div class="lib-row"><div class="pick-text" style="flex:1;min-width:0">
           <span class="pick-name">${esc(r.note||"(no details)")}</span>
-          <span class="when-tag">${esc(REEL_STATUS[r.status]||r.status)} · asked ${esc(fmtDay(new Date(r.askedAt)))}${r.askedBy?` by ${esc(r.askedBy)}`:""}</span></div>
+          <span class="when-tag">${esc(REEL_STATUS[r.status]||r.status)} · asked ${esc(fmtDay(new Date(r.askedAt)))}${r.askedBy?` by ${esc(r.askedBy)}`:""}</span>
+          <span class="when-tag" style="${r.nameOk==="yes"||r.nameOk==="na"?"":"color:var(--warn)"}">${esc(nameOkTag(r))}</span></div>
           ${r.status==="requested"?`<button class="btn small" data-reelask="working" data-id="${esc(r._id)}">Start</button>`:""}
           ${r.status==="requested"||r.status==="working"?`<button class="btn small ok" data-reelask="done" data-id="${esc(r._id)}">Done</button><button class="btn small ghost" data-reelask="declined" data-id="${esc(r._id)}">Decline</button>`:""}</div>`;
       return `<div class="list-head" style="margin-top:12px"><h2>🎬 Reel requests</h2><span class="note">From the customer: one a week. Clip their videos below, then ask Claude to make the reel.</span></div>
@@ -1166,9 +1169,13 @@ Reply with the name only: no file extension, no quotation marks, no full stop.`;
     }
     const next=reelNextAsk(); const latest=list[0];
     let h=`<div class="list-head" style="margin-top:12px"><h2>🎬 Ask for a reel</h2><span class="note">Once a week you can ask us for a short video reel about anything you like: a groom, a new product, the shop, an event.</span></div><div class="panel clipbox">`;
-    if(latest) h+=`<p style="margin:0"><strong>Your last request:</strong> ${esc(latest.note||"")}<br><span class="when-tag">${esc(REEL_STATUS[latest.status]||latest.status)} · asked ${esc(fmtDay(new Date(latest.askedAt)))}${latest.doneNote?` · ${esc(latest.doneNote)}`:""}</span></p>`;
+    if(latest) h+=`<p style="margin:0"><strong>Your last request:</strong> ${esc(latest.note||"")}<br><span class="when-tag">${esc(REEL_STATUS[latest.status]||latest.status)} · asked ${esc(fmtDay(new Date(latest.askedAt)))}${latest.nameOk?` · ${esc(NAME_OK[latest.nameOk]||"")}`:""}${latest.doneNote?` · ${esc(latest.doneNote)}`:""}</span></p>`;
     if(next) h+=`<p class="note" style="margin:0">You've used this week's reel. You can ask for the next one from ${esc(fmtDay(next))}.</p>`;
     else h+=`<label class="field">What should the reel be about?<textarea id="reelAskNote" rows="3" maxlength="500" placeholder="e.g. Heidi from bath time to her finished look, or our new Christmas range. Say where the videos or photos are."></textarea></label>
+      <fieldset class="field" style="border:0;padding:0;margin:0;display:flex;flex-direction:column;gap:6px"><legend style="padding:0;margin-bottom:4px">If it's about a dog, can we use the dog's name?</legend>
+        <label class="when-tag" style="font-size:14px"><input type="radio" name="reelNameOk" value="yes"> Yes, the owner is happy for the name to be posted</label>
+        <label class="when-tag" style="font-size:14px"><input type="radio" name="reelNameOk" value="no"> No, leave the name out</label>
+        <label class="when-tag" style="font-size:14px"><input type="radio" name="reelNameOk" value="na"> It's not about a dog</label></fieldset>
       <div class="actions"><button class="btn primary" data-reelask="ask" ${state.reelAskBusy?"disabled":""}>${state.reelAskBusy?"Sending…":"Send request"}</button></div>`;
     return h+`</div>`;
   }
@@ -1177,13 +1184,16 @@ Reply with the name only: no file extension, no quotation marks, no full stop.`;
     if(a==="ask"){
       if(reelNextAsk()){ toast("You've already asked for this week's reel."); return; }
       const note=($("#reelAskNote")?.value||"").trim(); if(note.length<5){ toast("Tell us what the reel should be about."); return; }
+      const nameOk=(document.querySelector('input[name="reelNameOk"]:checked')||{}).value; if(!nameOk){ toast("Please say whether we can use the dog's name."); return; }
       state.reelAskBusy=true; render();
-      try{ await state.db.collection("reelasks").add({note,status:"requested",askedAt:new Date().toISOString(),askedBy:(window.__sm.ctx.user&&window.__sm.ctx.user.email)||""}); toast("Thanks! Your reel request has been sent."); }
+      try{ await state.db.collection("reelasks").add({note,nameOk,status:"requested",askedAt:new Date().toISOString(),askedBy:(window.__sm.ctx.user&&window.__sm.ctx.user.email)||""}); toast("Thanks! Your reel request has been sent."); }
       catch(e){ toast("Couldn't send it: "+(e.message||e)); }
       state.reelAskBusy=false; render(); return;
     }
     if(!isAdm()) return;
     const id=b.dataset.id; const patch={status:a,[a+"At"]:new Date().toISOString()};
+    const req=state.reelAsks.find(r=>r._id===id);
+    if(a==="working"&&req&&!req.nameOk&&b.dataset.sure!=="1"){ b.dataset.sure="1"; b.textContent="Name checked?"; toast("This request didn't say if the dog's name can be used. Check with them, then tap again."); setTimeout(()=>{ if(b.isConnected){ b.dataset.sure=""; b.textContent="Start"; } },6000); return; }
     if(a==="declined"){ if(b.dataset.sure!=="1"){ b.dataset.sure="1"; b.textContent="Sure?"; setTimeout(()=>{ if(b.isConnected){ b.dataset.sure=""; b.textContent="Decline"; } },3000); return; } }
     try{ await state.db.doc("reelasks/"+id).update(patch); toast(a==="done"?"Marked as ready.":a==="working"?"Marked as being made.":"Declined. They can ask again straight away."); }catch(e){ toast("Couldn't update it: "+(e.message||e)); } });
 
