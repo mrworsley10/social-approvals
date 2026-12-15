@@ -417,7 +417,7 @@ table.stats a{color:var(--wall);font-weight:700;font-size:12px}
 
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <script src="shim.js"></script>
-<script src="clipper.js"></script>
+<script src="clipper.js?v=4"></script>
 <script>
 const CFG=()=>(window.__sm&&window.__sm.ctx.client&&window.__sm.ctx.client.settings)||{};
 const isAdm=()=>!window.__sm||!!(window.__sm.ctx.isAdmin&&!window.__sm.ctx.preview);
@@ -1247,7 +1247,9 @@ Reply with the name only: no file extension, no quotation marks, no full stop.`;
     const fi=$("#clipFolder"); const folder=((fi&&fi.value)||j.folder||"").trim().replace(/[\/\\]+/g," ").slice(0,40)||C.guessFolder(j.files[0].name);
     j.folder=folder;
     /* must run during the tap so sound can be recorded from every video */
-    const actx=C.audioContext(); const preps=j.files.map(f=>C.prepare(f,actx));
+    let actx=null, preps;
+    try{ actx=C.audioContext?C.audioContext():null; preps=j.files.map(f=>C.prepare(f,actx)); }
+    catch(e){ toast("Couldn't start: "+((e&&e.message)||e)+". Try reloading the page."); return; }
     const ac=new AbortController(); j.ac=ac; j.busy=true; j.saved=0; j.pct=0; j.stage="Looking for the best moments…"; render();
     let lock=null; try{ lock=navigator.wakeLock?await navigator.wakeLock.request("screen"):null; }catch(_){}
     const leave=e=>{ e.preventDefault(); e.returnValue=""; }; window.addEventListener("beforeunload",leave);
@@ -1299,7 +1301,7 @@ Reply with the name only: no file extension, no quotation marks, no full stop.`;
   document.addEventListener("toggle",ev=>{ const d=ev.target; if(!d.matches||!d.matches("[data-clipfold]")) return; if(d.open) state.clipOpen=d.dataset.clipfold; else if(state.clipOpen===d.dataset.clipfold) state.clipOpen=null; },true);
   document.addEventListener("click",async ev=>{ const b=ev.target.closest&&ev.target.closest("[data-clip]"); if(!b) return;
     const a=b.dataset.clip;
-    if(a==="go") runClip();
+    if(a==="go") runClip().catch(e=>{ toast("Clipping didn't work: "+((e&&e.message)||e)); if(state.clipJob) state.clipJob.busy=false; render(); });
     else if(a==="cancel"){ state.clipJob=null; render(); }
     else if(a==="stop"){ const j=state.clipJob; if(j&&j.ac) j.ac.abort(); b.disabled=true; b.textContent="Stopping…"; }
     else if(a==="del"){
