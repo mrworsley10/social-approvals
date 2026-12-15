@@ -1,0 +1,18 @@
+{
+  "brand": "doodleknot",
+  "hook": {"lines": ["HEIDI'S", "GLOW UP"], "pill": "WATCH THIS", "emojis": ["🐾", "✂️"], "sub": "From tangled to terrific at The Doodle Knot", "dur": 1.9},
+  "scenes": [
+    {"type": "video", "file": "beforehappy.mp4", "start": 4.6, "dur": 2.4, "head": "MEET HEIDI", "sub": "Curly, cuddly... and a bit tangled"},
+    {"type": "video", "file": "brushleg.mp4", "start": 0.0, "dur": 2.0, "head": "BRUSH OUT", "sub": "Loving every minute"},
+    {"type": "video", "file": "bath.mp4", "start": 0.0, "dur": 2.3, "head": "BATH TIME", "sub": "Bubbles first, always"},
+    {"type": "video", "file": "midwet.mp4", "start": 7.6, "dur": 2.1, "head": "TOWEL DRY", "sub": "Still smiling"},
+    {"type": "video", "file": "blowout.mp4", "start": 3.0, "dur": 2.3, "head": "BYE BYE MATTS", "sub": "Gently blown out, knot by knot"},
+    {"type": "video", "file": "clipper.mp4", "start": 0.4, "dur": 2.4, "head": "CLIPPER TIME", "sub": "Tongue out, totally chill"},
+    {"type": "video", "file": "cut.mp4", "start": 2.2, "dur": 2.4, "head": "SCISSOR MAGIC", "sub": "Shaping that teddy look"},
+    {"type": "video", "file": "facetrim.mp4", "start": 0.3, "dur": 2.4, "head": "FACE TRIM", "sub": "Fringe benefits"},
+    {"type": "video", "file": "badbreath.mp4", "start": 1.4, "dur": 3.0, "head": "OOF, DOG BREATH!", "sub": "Heather's face says it all", "emoji": "😂"},
+    {"type": "wipe", "before": "before.jpg", "after": "after.jpg", "dur": 3.8, "head": "THE BIG REVEAL", "focus": 0.35, "focus_after": 0.3}
+  ],
+  "end": {"lines": ["BOOK YOUR", "DOG'S GLOW UP"], "pill": "ONLINE", "emoji": "🐾", "tagline": "Pop in & say hello", "dur": 3.0},
+  "music": {"volume": 0.8}
+}
