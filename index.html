@@ -1165,10 +1165,10 @@ Reply with the name only: no file extension, no quotation marks, no full stop.`;
         <div class="lib">${open.map(row).join("")||`<div class="note">Nothing waiting.</div>`}${recent.length?`<p class="note" style="margin:4px 0 0">Recent</p>${recent.map(row).join("")}`:""}</div>`;
     }
     const next=reelNextAsk(); const latest=list[0];
-    let h=`<div class="list-head" style="margin-top:12px"><h2>🎬 Ask for a reel</h2><span class="note">Once a week you can ask us for a short video reel, made from your grooming videos.</span></div><div class="panel clipbox">`;
+    let h=`<div class="list-head" style="margin-top:12px"><h2>🎬 Ask for a reel</h2><span class="note">Once a week you can ask us for a short video reel about anything you like: a groom, a new product, the shop, an event.</span></div><div class="panel clipbox">`;
     if(latest) h+=`<p style="margin:0"><strong>Your last request:</strong> ${esc(latest.note||"")}<br><span class="when-tag">${esc(REEL_STATUS[latest.status]||latest.status)} · asked ${esc(fmtDay(new Date(latest.askedAt)))}${latest.doneNote?` · ${esc(latest.doneNote)}`:""}</span></p>`;
     if(next) h+=`<p class="note" style="margin:0">You've used this week's reel. You can ask for the next one from ${esc(fmtDay(next))}.</p>`;
-    else h+=`<label class="field">Which dog, and what should the reel show?<textarea id="reelAskNote" rows="3" maxlength="500" placeholder="e.g. Heidi from bath time to her finished teddy-bear look. The videos are in our Drive folder."></textarea></label>
+    else h+=`<label class="field">What should the reel be about?<textarea id="reelAskNote" rows="3" maxlength="500" placeholder="e.g. Heidi from bath time to her finished look, or our new Christmas range. Say where the videos or photos are."></textarea></label>
       <div class="actions"><button class="btn primary" data-reelask="ask" ${state.reelAskBusy?"disabled":""}>${state.reelAskBusy?"Sending…":"Send request"}</button></div>`;
     return h+`</div>`;
   }
@@ -1176,7 +1176,7 @@ Reply with the name only: no file extension, no quotation marks, no full stop.`;
     const a=b.dataset.reelask;
     if(a==="ask"){
       if(reelNextAsk()){ toast("You've already asked for this week's reel."); return; }
-      const note=($("#reelAskNote")?.value||"").trim(); if(note.length<5){ toast("Tell us which dog and what the reel should show."); return; }
+      const note=($("#reelAskNote")?.value||"").trim(); if(note.length<5){ toast("Tell us what the reel should be about."); return; }
       state.reelAskBusy=true; render();
       try{ await state.db.collection("reelasks").add({note,status:"requested",askedAt:new Date().toISOString(),askedBy:(window.__sm.ctx.user&&window.__sm.ctx.user.email)||""}); toast("Thanks! Your reel request has been sent."); }
       catch(e){ toast("Couldn't send it: "+(e.message||e)); }
@@ -1201,13 +1201,13 @@ Reply with the name only: no file extension, no quotation marks, no full stop.`;
   function clipperHTML(){
     const C=window.__clipper; if(!window.__sm||!C||!state.canWrite||!isAdm()) return "";   /* admins only: customers never see the clipper */
     const j=state.clipJob;
-    let h=`<div class="list-head" style="margin-top:12px"><h2>✂️ Clip a long video</h2><span class="note">Pick a long grooming video. The app finds the best ${C.CLIP}-second moments and saves them as clips in a folder for that dog.</span></div><div class="panel clipbox">`;
+    let h=`<div class="list-head" style="margin-top:12px"><h2>✂️ Clip a long video</h2><span class="note">Pick a long video. The app finds the best ${C.CLIP}-second moments and saves them as clips in a folder you name (a dog, a product, an event…).</span></div><div class="panel clipbox">`;
     if(!C.supported()) h+=`<p class="note" style="margin:0">This browser can't make clips. Try Safari or Chrome on an up-to-date phone or computer.</p>`;
     else if(!j) h+=`<div class="actions"><label class="btn primary file-btn">🎬 Choose a long video<input type="file" accept="video/*" data-clipfile></label></div>
       <p class="note" style="margin:0">Any length or size is fine: the cutting happens on this ${/Mobi|iPhone|Android/i.test(navigator.userAgent)?"phone":"computer"}, so nothing big is uploaded. Only the finished clips are saved.</p>`;
     else if(!j.busy){ const base=C.baseName(j.file.name);
       h+=`<p style="margin:0"><strong>${esc(j.file.name)}</strong> <span class="note">· ${(j.file.size/1e6).toFixed(0)} MB</span></p>
-      <label class="field">Dog's name (the folder for the clips)<input type="text" id="clipFolder" maxlength="40" value="${esc(j.folder)}" data-clipfolder></label>
+      <label class="field">Folder name for the clips (e.g. the dog's name or what it's about)<input type="text" id="clipFolder" maxlength="40" value="${esc(j.folder)}" data-clipfolder></label>
       <div class="actions"><button class="btn primary" data-clip="go">✂️ Clip it</button><button class="btn ghost" data-clip="cancel">Cancel</button></div>
       <p class="note" style="margin:0">Clips are named “${esc(base)} part 1”, “part 2” and so on. Keep this screen open while it works: about 15 seconds per clip.</p>`; }
     else h+=`<p id="clipMsg" class="busy" style="margin:0">${esc(j.stage||"Working…")}</p>

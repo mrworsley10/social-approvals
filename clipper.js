@@ -213,7 +213,7 @@
     return { blob, type, ext: /mp4/.test(type) ? 'mp4' : 'webm', thumb, width: cw, height: ch, sound: p.sound };
   }
 
-  /* Folder name from the file name: the dog's name if it starts with one ("Heidi in the bath" → "Heidi"). */
+  /* Folder name from the file name: a name if it starts with one, otherwise the whole file name ("Heidi in the bath" → "Heidi"). */
   const GENERIC = /^(a|an|the|my|our|apricot|white|black|brown|red|grey|gray|cream|golden|chocolate|dog|dogs|pup|puppy|puppies|cockapoo|cavapoo|labradoodle|sheepadoodle|doodle|schnauzer|poodle|spaniel|groom|grooming|video|clip|img|pxl|vid|mov|before|after|full|long|new)$/i;
   function guessFolder(name){
     const base = String(name || '').replace(/\.[A-Za-z0-9]{2,5}$/, '').replace(/[_]+/g, ' ').trim();
