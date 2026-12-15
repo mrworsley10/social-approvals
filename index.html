@@ -289,6 +289,12 @@ table.stats a{color:var(--wall);font-weight:700;font-size:12px}
 .toast-undo{border:0;background:none;color:var(--wood);font-weight:800;font-size:14px;padding:2px 4px;text-decoration:underline}
 .toast{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(20px + env(safe-area-inset-bottom,0px));background:var(--ink);color:var(--bg);padding:10px 18px;border-radius:999px;font-weight:700;font-size:14px;z-index:20}
 @media (prefers-reduced-motion:no-preference){.post{transition:box-shadow .3s}}
+.clipbox{display:flex;flex-direction:column;gap:10px}
+.clipbar{height:10px;border-radius:999px;background:var(--surface-2);border:1px solid var(--line);overflow:hidden}
+.clipbar span{display:block;height:100%;background:var(--sched);transition:width .3s}
+.clipfolder{padding:0}
+.clipfolder>summary{cursor:pointer;padding:12px 14px;font-weight:800;display:flex;gap:8px;align-items:center}
+.clipfolder .lib{padding:0 10px 10px}
 </style>
 
 <div class="wrap">
@@ -411,6 +417,7 @@ table.stats a{color:var(--wall);font-weight:700;font-size:12px}
 
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <script src="shim.js"></script>
+<script src="clipper.js"></script>
 <script>
 const CFG=()=>(window.__sm&&window.__sm.ctx.client&&window.__sm.ctx.client.settings)||{};
 const isAdm=()=>!window.__sm||!!(window.__sm.ctx.isAdmin&&!window.__sm.ctx.preview);
@@ -453,7 +460,7 @@ const isAdm=()=>!window.__sm||!!(window.__sm.ctx.isAdmin&&!window.__sm.ctx.previ
   function fmtTime(t){ if(!t) return ""; const [h,mi]=t.split(":").map(Number); const ap=h>=12?"pm":"am"; const hh=((h+11)%12)+1; return hh+(mi?":"+String(mi).padStart(2,"0"):"")+ap; }
 
   const state={ sugg:{}, suggesting:false, savingAll:false, renaming:null, renameBusy:false, libAll:false, previewing:new Set(), thumbs:{}, tweak:null, review:{on:false,idx:0}, drive:{files:[],loaded:false,loading:false,error:""}, driveOk:false, picking:null, pickQuery:"", insights:null, posts:[], ideas:[], themes:[], groups:[], period:30, stats:{fb:[],ig:[],loaded:false,loading:false,error:"",loadedAt:0}, sharing:new Set(), sample:null, drafting:false, loaded:false, tab:"plan", month:today.getMonth(), year:today.getFullYear(), selDay:null,
-    editing:null, changing:null, open:new Set(), creating:null, canWrite:true, db:null, mcp:null, busy:new Map() };
+    editing:null, changing:null, open:new Set(), creating:null, canWrite:true, db:null, mcp:null, busy:new Map(), clips:[], clipJob:null, clipOpen:null };
 
   function toast(msg,undo){ const t=$("#toast"); toast._undo=undo||null;
     t.innerHTML=`<span>${esc(msg)}</span>${undo?`<button type="button" class="toast-undo" data-act="undo">Undo</button>`:""}`; t.hidden=false;
@@ -502,7 +509,7 @@ const isAdm=()=>!window.__sm||!!(window.__sm.ctx.isAdmin&&!window.__sm.ctx.previ
   }
 
   function hostLabel(u){ try{ const h=new URL(u).hostname; return /dropbox/.test(h)?"Dropbox":/google/.test(h)?"Google Drive":h.replace(/^www\./,""); }catch(e){ return "Link"; } }
-  function linkLabel(u,i){ const id=driveId(u); if(/^upv?-/.test(id||"")) return (id.startsWith("upv-")?"Video ":"Photo ")+(i+1)+" · uploaded"; const f=id&&state.drive.files.find(x=>x.id===id); return f?f.name:`Photo ${i+1} · ${hostLabel(u)}`; }
+  function linkLabel(u,i){ const id=driveId(u); const cf=id&&state.drive.files.find(x=>x.id===id&&x.clip); if(cf) return cf.name; if(/^upv?-/.test(id||"")) return (id.startsWith("upv-")?"Video ":"Photo ")+(i+1)+" · uploaded"; const f=id&&state.drive.files.find(x=>x.id===id); return f?f.name:`Photo ${i+1} · ${hostLabel(u)}`; }
   function driveId(u){ const up=window.__sm&&String(u).match(/\/sm-uploads\/[0-9a-f-]+\/([0-9a-f]{32})\.(\w+)/); if(up) return (/^(mp4|mov|m4v|webm)$/i.test(up[2])?"upv-":"up-")+up[1]; const m=String(u).match(/drive\.google\.com\/(?:file\/d\/|open\?id=|uc\?(?:export=\w+&)?id=)([A-Za-z0-9_-]{10,})/); return m?m[1]:""; }
   function photoHTML(p){
     if(p.reel||reelBusy(p)) return "";
@@ -717,7 +724,8 @@ Decide what the note asks for. Reply with JSON only:
         state.music={loaded:true,files:mf.map(f=>({id:f.id,name:f.title||""}))}; }catch(e){ state.music={loaded:false,files:[]}; }
       state.drive.loaded=true;
       /* Share the photo list (and small previews) through the hub's database, so people whose account can't reach Drive can still pick photos. */
-      if(state.canWrite&&state.db){ const lite=state.drive.files.slice(0,400).map(f=>({id:f.id,name:f.name,folder:f.folder,created:f.created,kind:f.kind,size:f.size}));
+      mergeClips();
+      if(state.canWrite&&state.db){ const lite=state.drive.files.filter(f=>!f.clip).slice(0,400).map(f=>({id:f.id,name:f.name,folder:f.folder,created:f.created,kind:f.kind,size:f.size}));
         state.db.doc("meta/drivefiles").set({files:lite,music:(state.music&&state.music.files)||[],at:new Date().toISOString()}).catch(()=>{});
         setTimeout(()=>state.drive.files.filter(f=>f.kind==="photo").slice(0,60).forEach(f=>queueThumb(f.id)),4000); }
       setTimeout(autoFillPhotos,800);
@@ -935,7 +943,7 @@ Decide what the note asks for. Reply with JSON only:
   function freshFiles(){
     if(!state.drive.loaded) return [];
     const cut=Date.now()-7*864e5; const used=usedIds(""); const gone=state.dismissed||new Set();
-    return state.drive.files.filter(f=>f.created&&Date.parse(f.created)>=cut&&!used.has(f.id)&&!gone.has(f.id)&&!/Reels by Claude/i.test(f.folder||""));
+    return state.drive.files.filter(f=>f.created&&Date.parse(f.created)>=cut&&!used.has(f.id)&&!gone.has(f.id)&&!f.clip&&!/Reels by Claude/i.test(f.folder||""));
   }
   function looksAI(f){ return /(^|›\s*)AI Models/i.test(f.folder)||/^AI\b/i.test(f.name)||/gemini|veo|\bflow\b|ai[ _-]?generated/i.test(f.name); }
   function nextFreeDay(){
@@ -1135,6 +1143,103 @@ Reply with the name only: no file extension, no quotation marks, no full stop.`;
         ${editing||!state.canWrite||!state.mcp?"":`<button class="btn small" data-act="rename" data-f="${esc(f.id)}" aria-label="${isCamera(f.name)?"Name this photo":"Rename this photo"}">✏️<span class="rn-label"> ${isCamera(f.name)?"Name it":"Rename"}</span></button>`}</div>`; }).join("")}</div>`;
     return h;
   }
+  /* ---------- Clip a long video (cut on this device, clips saved per dog) ---------- */
+  function clipFiles(){
+    return state.clips.map(c=>({id:"upv-"+c.key,name:c.name,folder:"Clips › "+c.folder,created:c.createdAt||"",kind:"video",size:c.size||0,url:c.url,clip:true}));
+  }
+  function mergeClips(){
+    const cf=clipFiles();
+    state.drive.files=state.drive.files.filter(f=>!f.clip).concat(cf).sort((a,b)=>String(b.created).localeCompare(String(a.created)));
+    cf.forEach(f=>{ if(!state.thumbs[f.id]) state.thumbs[f.id]={status:"video"}; });
+    if(cf.length&&!state.drive.loaded&&!state.mcp){ state.drive.loaded=true; state.driveOk=true; }
+  }
+  const fmtSec=s=>{ s=Math.max(0,Math.round(s||0)); return Math.floor(s/60)+":"+String(s%60).padStart(2,"0"); };
+  function clipperHTML(){
+    const C=window.__clipper; if(!window.__sm||!C||!state.canWrite) return "";
+    const j=state.clipJob;
+    let h=`<div class="list-head" style="margin-top:12px"><h2>✂️ Clip a long video</h2><span class="note">Pick a long grooming video. The app finds the best ${C.CLIP}-second moments and saves them as clips in a folder for that dog.</span></div><div class="panel clipbox">`;
+    if(!C.supported()) h+=`<p class="note" style="margin:0">This browser can't make clips. Try Safari or Chrome on an up-to-date phone or computer.</p>`;
+    else if(!j) h+=`<div class="actions"><label class="btn primary file-btn">🎬 Choose a long video<input type="file" accept="video/*" data-clipfile></label></div>
+      <p class="note" style="margin:0">Any length or size is fine: the cutting happens on this ${/Mobi|iPhone|Android/i.test(navigator.userAgent)?"phone":"computer"}, so nothing big is uploaded. Only the finished clips are saved.</p>`;
+    else if(!j.busy){ const base=C.baseName(j.file.name);
+      h+=`<p style="margin:0"><strong>${esc(j.file.name)}</strong> <span class="note">· ${(j.file.size/1e6).toFixed(0)} MB</span></p>
+      <label class="field">Dog's name (the folder for the clips)<input type="text" id="clipFolder" maxlength="40" value="${esc(j.folder)}" data-clipfolder></label>
+      <div class="actions"><button class="btn primary" data-clip="go">✂️ Clip it</button><button class="btn ghost" data-clip="cancel">Cancel</button></div>
+      <p class="note" style="margin:0">Clips are named “${esc(base)} part 1”, “part 2” and so on. Keep this screen open while it works: about 15 seconds per clip.</p>`; }
+    else h+=`<p id="clipMsg" class="busy" style="margin:0">${esc(j.stage||"Working…")}</p>
+      <div class="clipbar" role="progressbar" aria-label="Clipping progress"><span id="clipBar" style="width:${Math.round((j.pct||0)*100)}%"></span></div>
+      <p class="note" style="margin:0">Keep this screen open until it's finished.${j.saved?` ${j.saved} clip${j.saved===1?"":"s"} saved so far.`:""}</p>
+      <div class="actions"><button class="btn small ghost" data-clip="stop">Stop</button></div>`;
+    h+=`</div>`;
+    const groups={}; state.clips.forEach(c=>{ (groups[c.folder]=groups[c.folder]||[]).push(c); });
+    const latest=n=>Math.max(...groups[n].map(c=>Date.parse(c.createdAt)||0));
+    const names=Object.keys(groups).sort((a,b)=>latest(b)-latest(a));
+    if(names.length){
+      const used=usedIds("");
+      h+=`<div class="list-head" style="margin-top:12px"><h2>Clip folders</h2><span class="note">Pick these like any photo when adding a video to a post. Claude can use them in new drafts too.</span></div>`;
+      h+=names.map(n=>{ const cs=groups[n].sort((a,b)=>String(a.source).localeCompare(String(b.source))||(a.part-b.part));
+        return `<details class="panel clipfolder" ${state.clipOpen===n?"open":""} data-clipfold="${esc(n)}"><summary>📁 ${esc(n)} <span class="note">· ${cs.length} clip${cs.length===1?"":"s"}</span></summary><div class="lib">${cs.map(c=>{ const id="upv-"+c.key;
+          return `<div class="lib-row"><span class="pthumb ${state.thumbs[id]&&state.thumbs[id].status==="ok"?"has":""}" data-thumb="${esc(id)}">${thumbInner(id)}</span>
+            <div class="pick-text" style="flex:1;min-width:0"><span class="pick-name">${esc(c.name)}</span>
+            <span class="when-tag">${fmtSec(c.start)}–${fmtSec(c.end)} of the original${c.sound===false?" · no sound":""}${used.has(id)?" · used":""} · <a href="${esc(c.url)}" target="_blank" rel="noopener">▶ Watch</a></span></div>
+            <button class="btn small ghost" data-clip="del" data-k="${esc(c.key)}" aria-label="Delete ${esc(c.name)}">🗑</button></div>`; }).join("")}</div></details>`; }).join("");
+    }
+    return h;
+  }
+  function clipProg(p,msg){ const j=state.clipJob; if(!j) return; j.pct=p; if(msg) j.stage=msg;
+    const b=$("#clipBar"); if(b) b.style.width=Math.round(p*100)+"%"; const m=$("#clipMsg"); if(m&&msg) m.textContent=msg; }
+  async function runClip(){
+    const C=window.__clipper, j=state.clipJob; if(!C||!j||j.busy) return;
+    const fi=$("#clipFolder"); const folder=((fi&&fi.value)||j.folder||"").trim().replace(/[\/\\]+/g," ").slice(0,40)||C.guessFolder(j.file.name);
+    j.folder=folder;
+    const prep=C.prepare(j.file);              /* must run during the tap so sound can be recorded */
+    const ac=new AbortController(); j.ac=ac; j.busy=true; j.saved=0; j.pct=0; j.stage="Looking for the best moments…"; render();
+    let lock=null; try{ lock=navigator.wakeLock?await navigator.wakeLock.request("screen"):null; }catch(_){}
+    const leave=e=>{ e.preventDefault(); e.returnValue=""; }; window.addEventListener("beforeunload",leave);
+    const base=C.baseName(j.file.name);
+    const prevParts=state.clips.filter(c=>c.source===j.file.name&&c.folder===folder).map(c=>c.part||0);
+    let part=prevParts.length?Math.max(...prevParts):0;
+    try{
+      const a=await C.analyse(j.file,p=>clipProg(p*0.2,"Looking for the best moments…"),ac.signal);
+      const segs=C.choose(a); const n=segs.length;
+      for(let i=0;i<n;i++){
+        const s=segs[i];
+        clipProg(0.2+0.8*i/n,`Making clip ${i+1} of ${n}…`);
+        const r=await C.record(prep,s,p=>clipProg(0.2+0.8*(i+p*0.9)/n),ac.signal);
+        clipProg(0.2+0.8*(i+0.9)/n,`Saving clip ${i+1} of ${n}…`);
+        part++; const name=`${base} part ${part}.${r.ext}`;
+        const up=await window.__sm.upload(new File([r.blob],name,{type:r.type}));
+        const m=String(up.url).match(/\/([0-9a-f]{32})\.\w+$/); const key=m?m[1]:String(up.id).replace(/^upv?-/,"");
+        if(r.thumb){ state.thumbs["upv-"+key]={status:"ok",url:r.thumb}; try{ await state.db.doc("thumbs/upv-"+key).set({url:r.thumb,createdAt:new Date().toISOString(),name}); }catch(_){} }
+        await state.db.doc("clips/"+key).set({key,name,folder,source:j.file.name,part,start:s.start,end:s.end,url:up.url,size:r.blob.size,width:r.width,height:r.height,sound:r.sound,createdAt:new Date().toISOString()});
+        j.saved++;
+      }
+      state.clipOpen=folder;
+      toast(`✂️ ${n} clip${n===1?"":"s"} saved in the ${folder} folder.`);
+    }catch(e){
+      if(e&&e.stopped) toast(j.saved?`Stopped. ${j.saved} clip${j.saved===1?"":"s"} saved.`:"Stopped.");
+      else toast("Clipping didn't work: "+((e&&e.message)||e));
+    }finally{
+      C.release(prep); window.removeEventListener("beforeunload",leave); try{ lock&&lock.release(); }catch(_){}
+      state.clipJob=null; render();
+    }
+  }
+  document.addEventListener("change",ev=>{ const inp=ev.target.closest&&ev.target.closest("[data-clipfile]"); if(!inp) return;
+    const file=inp.files&&inp.files[0]; inp.value=""; if(!file) return;
+    if(!/^video\//.test(file.type)&&!/\.(mp4|mov|m4v|webm)$/i.test(file.name)){ toast("That doesn't look like a video."); return; }
+    state.clipJob={file,folder:window.__clipper.guessFolder(file.name)}; render(); });
+  document.addEventListener("input",ev=>{ if(ev.target.matches&&ev.target.matches("[data-clipfolder]")&&state.clipJob) state.clipJob.folder=ev.target.value; });
+  document.addEventListener("toggle",ev=>{ const d=ev.target; if(!d.matches||!d.matches("[data-clipfold]")) return; if(d.open) state.clipOpen=d.dataset.clipfold; else if(state.clipOpen===d.dataset.clipfold) state.clipOpen=null; },true);
+  document.addEventListener("click",async ev=>{ const b=ev.target.closest&&ev.target.closest("[data-clip]"); if(!b) return;
+    const a=b.dataset.clip;
+    if(a==="go") runClip();
+    else if(a==="cancel"){ state.clipJob=null; render(); }
+    else if(a==="stop"){ const j=state.clipJob; if(j&&j.ac) j.ac.abort(); b.disabled=true; b.textContent="Stopping…"; }
+    else if(a==="del"){
+      if(b.dataset.sure!=="1"){ b.dataset.sure="1"; b.textContent="Sure?"; setTimeout(()=>{ if(b.isConnected){ b.dataset.sure=""; b.textContent="🗑"; } },3000); return; }
+      const k=b.dataset.k; try{ await state.db.doc("clips/"+k).delete(); try{ await state.db.doc("thumbs/upv-"+k).delete(); }catch(_){} toast("Clip deleted."); }catch(e){ toast("Couldn't delete it: "+(e.message||e)); }
+    } });
+
   function renderList(){
     const area=$("#listArea"); let posts, title, sub="", emptyMsg;
     if(state.tab==="approve"){
@@ -1173,7 +1278,7 @@ Reply with the name only: no file extension, no quotation marks, no full stop.`;
       const past=sorted().filter(p=>!isUpcoming(p)).reverse();
       if(past.length) h+=`<details class="panel" id="pastBox" ${state.pastOpen?"open":""}><summary class="note" style="cursor:pointer;font-weight:800">Earlier posts (${past.length})</summary><div class="list" style="margin-top:12px">${past.map(postHTML).join("")}</div></details>`;
     }
-    if(state.tab==="photos") h+=libraryHTML();
+    if(state.tab==="photos") h+=clipperHTML()+libraryHTML();
     area.innerHTML=h;
   }
 
@@ -1802,7 +1907,8 @@ Reply with the caption only: no title, no quotation marks, no notes.`;
     if(!mcp) db.doc("meta/drivefiles").onSnapshot(d=>{ if(!d.exists) return; const x=d.data()||{};
       state.drive.files=(x.files||[]).map(f=>({...f,url:`https://drive.google.com/file/d/${f.id}/view?usp=drivesdk`}));
       state.music={loaded:true,files:x.music||[]}; state.drive.loaded=true; state.driveOk=true; state.driveListAt=x.at||null;
-      state.drive.files.forEach(f=>{ if(f.kind==="video"&&!state.thumbs[f.id]) state.thumbs[f.id]={status:"video"}; }); render(); },()=>{});
+      state.drive.files.forEach(f=>{ if(f.kind==="video"&&!state.thumbs[f.id]) state.thumbs[f.id]={status:"video"}; }); mergeClips(); render(); },()=>{});
+    db.collection("clips").onSnapshot(snap=>{ state.clips=snap.docs.map(d=>({...d.data(),_id:d.id})).filter(c=>c&&c.url); mergeClips(); render(); },()=>{});
     db.doc("meta/drive").onSnapshot(d=>{ state.dismissed=new Set((d.exists&&d.data().ignored)||[]); render(); },()=>{});
     db.collection("thumbs").onSnapshot(snap=>{ const got=[];
       snap.docs.forEach(d=>{ const u=d.data()&&d.data().url; const cur=state.thumbs[d.id]; if(u&&!(cur&&cur.status==="ok")){ state.thumbs[d.id]={status:"ok",url:u}; got.push(d.id); } });
