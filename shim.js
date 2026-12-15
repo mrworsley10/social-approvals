@@ -429,6 +429,13 @@ window.__sm = {
     if (!isVid) await store.write('thumbs/' + id, { url: await thumbOf(blob), createdAt: new Date().toISOString(), name: file.name });
     return { url: this.uploadPrefix + path, id, isVideo: isVid, name: file.name };
   },
+  /* Delete one of this client's uploads by its public URL (used once a clip has been copied to Google Drive). */
+  async removeUpload(url){
+    await ready;
+    const path = String(url||'').split('/sm-uploads/')[1]; if (!path || !path.startsWith(ctx.client.id + '/')) return false;
+    const { error } = await sb.storage.from('sm-uploads').remove([path]);
+    if (error) throw error; return true;
+  },
   ctx
 };
 })();

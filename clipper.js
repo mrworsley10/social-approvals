@@ -9,7 +9,7 @@
 (function(){
   const CLIP = 10;              // seconds per clip
   const OUT_LONG = 1280;        // long side of the clips (720p)
-  const BITRATE = 2500000;      // ~3 MB per 10-second clip
+  const BITRATE = 1800000;      // ~2.4 MB per 10-second clip (Google Drive copies need under ~3 MB)
   const MAX_CLIPS = 8;
 
   function pickMime(){
@@ -170,7 +170,7 @@
     const mime = pickMime();
     const tracks = [...c.captureStream(30).getVideoTracks()];
     if (p.dest && p.sound) tracks.push(...p.dest.stream.getAudioTracks());
-    const rec = new MediaRecorder(new MediaStream(tracks), { mimeType: mime, videoBitsPerSecond: BITRATE, audioBitsPerSecond: 128000 });
+    const rec = new MediaRecorder(new MediaStream(tracks), { mimeType: mime, videoBitsPerSecond: BITRATE, audioBitsPerSecond: 96000 });
     const chunks = []; rec.ondataavailable = e => { if (e.data && e.data.size) chunks.push(e.data); };
     const stopped = new Promise(r => rec.onstop = r);
     await seek(v, seg.start);
