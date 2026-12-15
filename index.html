@@ -1155,7 +1155,7 @@ Reply with the name only: no file extension, no quotation marks, no full stop.`;
   }
   const fmtSec=s=>{ s=Math.max(0,Math.round(s||0)); return Math.floor(s/60)+":"+String(s%60).padStart(2,"0"); };
   function clipperHTML(){
-    const C=window.__clipper; if(!window.__sm||!C||!state.canWrite) return "";
+    const C=window.__clipper; if(!window.__sm||!C||!state.canWrite||!isAdm()) return "";   /* admins only: customers never see the clipper */
     const j=state.clipJob;
     let h=`<div class="list-head" style="margin-top:12px"><h2>✂️ Clip a long video</h2><span class="note">Pick a long grooming video. The app finds the best ${C.CLIP}-second moments and saves them as clips in a folder for that dog.</span></div><div class="panel clipbox">`;
     if(!C.supported()) h+=`<p class="note" style="margin:0">This browser can't make clips. Try Safari or Chrome on an up-to-date phone or computer.</p>`;
